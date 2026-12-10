@@ -24,9 +24,9 @@ const LOGO_GOOGLE_PLAY_BOOK = 'https://ik.imagekit.io/hr20qlpupi/victoria/google
 const LOGO_APPLE_BOOKS = 'https://ik.imagekit.io/hr20qlpupi/victoria/apple.png';
 const LOGO_BOOKS2READ = 'https://ik.imagekit.io/hr20qlpupi/victoria/books2read_logo.png';
 
+const LOGO_AMAZON_AUDIOBOOK = 'https://ik.imagekit.io/hr20qlpupi/victoria/amazon_audible_audiolibro3.png';
+
 // Fallbacks de plataformas complementarias
-const LOGO_AUDIBLE =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Crect width='100' height='100' rx='20' fill='%23F8991D'/%3E%3Cpath d='M32 52 C32 40 40 32 50 32 C60 32 68 40 68 52' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='28' y='50' width='8' height='16' rx='4' fill='%23FFFFFF'/%3E%3Crect x='64' y='50' width='8' height='16' rx='4' fill='%23FFFFFF'/%3E%3Ctext x='50' y='82' font-family='system-ui, -apple-system, sans-serif' font-size='9' font-weight='800' fill='%23FFFFFF' text-anchor='middle'%3EAudible%3C/text%3E%3C/svg%3E";
 
 const LOGO_KOBO =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Crect width='100' height='100' rx='20' fill='%23BF0000'/%3E%3Ctext x='50' y='57' font-family='system-ui, -apple-system, sans-serif' font-size='24' font-weight='900' fill='%23FFFFFF' text-anchor='middle' letter-spacing='-1'%3Ekobo%3C/text%3E%3Ctext x='50' y='76' font-family='system-ui, -apple-system, sans-serif' font-size='8' font-weight='600' fill='%23FFCCCC' text-anchor='middle'%3ERakuten%3C/text%3E%3C/svg%3E";
@@ -131,9 +131,9 @@ export const ORDERED_COMMERCIAL_PLATFORMS: PlatformItem[] = [
   {
     id: 'audible',
     order: 9,
-    tooltip: 'Amazon Audiolibro (Libro Narrado)',
-    alt: 'Audible / Amazon Audiolibro',
-    logo: LOGO_AUDIBLE,
+    tooltip: 'Audiolibro/Amazon',
+    alt: 'Audiolibro/Amazon',
+    logo: LOGO_AMAZON_AUDIOBOOK,
     key: 'audiobookAmazon',
   },
   {
