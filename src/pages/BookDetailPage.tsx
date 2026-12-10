@@ -336,13 +336,29 @@ export const BookDetailPage: React.FC = () => {
     url: string;
   }
 
+  const ketoPlatformOrder: Record<string, number> = {
+    paperbackAmazon: 1,
+    hardcoverAmazon: 2,
+    ebookAmazon: 3,
+    audiobookAmazon: 4,
+    ebookGooglePlay: 5,
+    audiobookGooglePlay: 6,
+  };
+
   const activeCommercialPlatforms: ActivePlatformItem[] = ORDERED_COMMERCIAL_PLATFORMS
     .map((item) => ({
       ...item,
       url: getPlatformUrl(item.key),
     }))
     .filter((item) => item.url.length > 0)
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => {
+      if (book.slug === 'keto') {
+        const orderA = ketoPlatformOrder[a.key] ?? a.order + 100;
+        const orderB = ketoPlatformOrder[b.key] ?? b.order + 100;
+        return orderA - orderB;
+      }
+      return a.order - b.order;
+    });
 
   const otherPlatforms = (book.otherPlatforms || []).filter(
     (item) => item.label.trim().length > 0 && item.url.trim().length > 0

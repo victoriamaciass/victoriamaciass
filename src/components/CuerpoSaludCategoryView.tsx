@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { CategoryInfo, CATEGORIES_LIST } from '../data/categoriesData';
+import { BOOKS_DATA } from '../data/booksData';
 import { GlobalNavbar } from './GlobalNavbar';
 import { Footer } from './Footer';
 
@@ -82,18 +83,30 @@ const SALUD_BOOKS: SaludBookItem[] = [
     coverUrl: 'https://ik.imagekit.io/hr20qlpupi/victoria/19-embarazo-libro.jpg',
     altText: 'Portada del libro Fertilidad Consciente de Victoria Maciass',
   },
+  {
+    slug: 'keto',
+    title: 'Guía Práctica Keto Paso a Paso',
+    subtitle: 'Cómo entrar en cetosis, mantenerla y obtener resultados reales',
+    description:
+      'Una guía sobre alimentación cetogénica que explica los fundamentos de la cetosis, la selección de alimentos, la organización de menús y las cuestiones que deben tenerse en cuenta al adoptar este patrón nutricional.',
+    coverUrl: 'https://ik.imagekit.io/hr20qlpupi/victoria/22-keto-paso-a-paso-600.jpg',
+    altText: 'Portada del libro Guía Práctica Keto Paso a Paso de Victoria Maciass',
+  },
 ];
 
 export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = ({ categoryInfo }) => {
+  const saludBookSlugs = new Set(SALUD_BOOKS.map((b) => b.slug));
+  const categoryBookCount = BOOKS_DATA.filter((b) => saludBookSlugs.has(b.slug)).length;
+
   // Metadatos SEO específicos de Cuerpo y salud
   useEffect(() => {
-    document.title = 'Libros de Salud y Bienestar: Cuidado del Cuerpo | Victoria Maciass';
+    document.title = 'Libros de Salud, Cuidado del Cuerpo y Bienestar Físico | Victoria Maciass';
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Descubre libros sobre salud, varices, sudoración, celulitis, metabolismo, desintoxicación y fertilidad. Explora la colección de Victoria Maciass.'
+        'Descubre 8 libros y guías prácticas sobre salud corporal, varices, metabolismo, celulitis, sudoración excesiva, fertilidad, dieta keto y desintoxicación con Victoria Maciass.'
       );
     }
 
@@ -106,7 +119,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
     if (ogTitle) {
       ogTitle.setAttribute(
         'content',
-        'Libros de Salud y Bienestar | Victoria Maciass'
+        'Libros de Salud, Cuidado del Cuerpo y Bienestar Físico | Victoria Maciass'
       );
     }
 
@@ -114,7 +127,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
     if (ogDesc) {
       ogDesc.setAttribute(
         'content',
-        'Explora libros y guías sobre cuidado del cuerpo, circulación, metabolismo, bienestar físico y fertilidad.'
+        'Descubre 8 libros y guías prácticas sobre salud corporal, varices, metabolismo, celulitis, sudoración excesiva, fertilidad, dieta keto y desintoxicación con Victoria Maciass.'
       );
     }
 
@@ -156,9 +169,9 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
           '@type': 'CollectionPage',
           '@id': 'https://victoriamaciass.vercel.app/cuerpo-salud#collection',
           url: 'https://victoriamaciass.vercel.app/cuerpo-salud',
-          name: 'Libros de Salud y Bienestar: Cuidado del Cuerpo | Victoria Maciass',
+          name: 'Libros de Salud, Cuidado del Cuerpo y Bienestar Físico | Victoria Maciass',
           description:
-            'Descubre libros sobre salud, varices, sudoración, celulitis, metabolismo, desintoxicación y fertilidad. Explora la colección de Victoria Maciass.',
+            'Descubre 8 libros y guías prácticas sobre salud corporal, varices, metabolismo, celulitis, sudoración excesiva, fertilidad, dieta keto y desintoxicación con Victoria Maciass.',
           isPartOf: {
             '@id': 'https://victoriamaciass.vercel.app/#website',
           },
@@ -188,7 +201,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
           '@type': 'ItemList',
           '@id': 'https://victoriamaciass.vercel.app/cuerpo-salud#itemlist',
           name: 'Libros de Salud y Bienestar',
-          numberOfItems: 7,
+          numberOfItems: categoryBookCount,
           itemListElement: SALUD_BOOKS.map((b, index) => ({
             '@type': 'ListItem',
             position: index + 1,
@@ -208,7 +221,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
         el.remove();
       }
     };
-  }, []);
+  }, [categoryBookCount]);
 
   return (
     <div className="min-h-screen bg-[#fbfbf9] text-stone-900 font-sans selection:bg-stone-200">
@@ -235,7 +248,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
           <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold uppercase tracking-wider text-stone-600 mb-2.5 font-sans">
             <span>Colección temática</span>
             <span>·</span>
-            <span>7 publicaciones disponibles</span>
+            <span>{`${categoryBookCount} publicaciones disponibles`}</span>
           </div>
 
           <h1 className="font-serif text-3xl sm:text-4xl md:text-[44px] lg:text-[48px] font-bold tracking-tight text-stone-900 leading-[1.12]">
@@ -243,13 +256,13 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
           </h1>
 
           <p className="mt-4 text-[16px] sm:text-[17px] md:text-[18px] text-stone-700 leading-relaxed font-sans">
-            Descubre libros y guías prácticas sobre salud, bienestar físico y cuidado del cuerpo. Esta colección reúne publicaciones sobre circulación, sudoración, celulitis, metabolismo, desintoxicación y fertilidad. Explora diferentes temas relacionados con el conocimiento corporal y el cuidado personal a través de contenidos organizados por temática.
+            Descubre libros y guías prácticas sobre salud, bienestar físico y cuidado del cuerpo. Esta colección reúne publicaciones sobre circulación y salud vascular, sudoración y cuidado corporal, celulitis y cuidado de la piel, metabolismo y bienestar, alimentación cetogénica, desintoxicación y hábitos saludables, y fertilidad. Explora diferentes temas relacionados con el conocimiento corporal y el cuidado personal a través de contenidos organizados por temática.
           </p>
         </header>
 
         {/* ====================================================================
             B. PRESENTACIÓN DE LOS TEMAS
-            Sección breve con título y seis áreas temáticas respaldadas
+            Sección breve con título y siete áreas temáticas respaldadas
             ==================================================================== */}
         <section aria-label="Temas de salud y bienestar" className="mb-16">
           <div className="mb-6">
@@ -309,6 +322,18 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
 
             <div className="bg-white border border-stone-200/90 rounded-xl p-5 sm:p-6 shadow-2xs hover:border-stone-400 transition-colors">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#163a2b] block mb-1 font-sans">
+                Nutrición y dietas
+              </span>
+              <h3 className="font-serif text-lg sm:text-[20px] font-bold text-stone-900 mb-2">
+                Alimentación cetogénica
+              </h3>
+              <p className="text-xs sm:text-[13.5px] text-stone-700 leading-relaxed font-sans">
+                Publicaciones sobre los fundamentos de la dieta keto, la cetosis nutricional, la selección de alimentos y la planificación de comidas cetogénicas.
+              </p>
+            </div>
+
+            <div className="bg-white border border-stone-200/90 rounded-xl p-5 sm:p-6 shadow-2xs hover:border-stone-400 transition-colors">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#163a2b] block mb-1 font-sans">
                 Pautas alimentarias
               </span>
               <h3 className="font-serif text-lg sm:text-[20px] font-bold text-stone-900 mb-2">
@@ -335,7 +360,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
 
         {/* ====================================================================
             C. CATÁLOGO DE LIBROS
-            H2 del catálogo y siete tarjetas equilibradas en cuadrícula
+            H2 del catálogo y ocho tarjetas equilibradas en cuadrícula
             ==================================================================== */}
         <section aria-labelledby="catalogo-salud-heading" className="mb-20">
           <div className="mb-10 max-w-2xl">
@@ -346,7 +371,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
               Libros de Salud y Bienestar
             </h2>
             <p className="mt-3 text-[15px] sm:text-[16px] text-stone-700 leading-relaxed font-sans">
-              Explora las siete publicaciones de esta colección dedicadas al cuidado personal, la circulación, el metabolismo, la desintoxicación y la fertilidad.
+              Explora las ocho publicaciones de esta colección dedicadas al cuidado personal, la circulación, el metabolismo, la alimentación cetogénica, la desintoxicación y la fertilidad.
             </p>
           </div>
 
@@ -429,7 +454,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
               Salud y bienestar: libros para conocer mejor el cuerpo
             </h2>
             <p className="text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
-              Conocer el cuerpo y sus diferentes procesos es una parte importante del cuidado personal. Los libros de esta colección abordan distintas temáticas relacionadas con la salud y el bienestar físico, desde cuestiones vinculadas con la circulación y el metabolismo hasta el cuidado corporal y la fertilidad. Cada publicación presenta un tema específico para quienes desean ampliar sus conocimientos y consultar información organizada por áreas.
+              Conocer el cuerpo y sus diferentes procesos es una parte importante del cuidado personal. Los libros de esta colección abordan distintas temáticas relacionadas con la salud y el bienestar físico, desde cuestiones vinculadas con la circulación, el metabolismo y la alimentación cetogénica hasta el cuidado corporal, la desintoxicación y la fertilidad. Cada publicación presenta un tema específico para quienes desean ampliar sus conocimientos y consultar información organizada por áreas.
             </p>
           </div>
 
@@ -509,7 +534,26 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
             </div>
           </div>
 
-          {/* Bloque 6: Desintoxicación */}
+          {/* Bloque 6: Alimentación cetogénica */}
+          <div className="mb-12 bg-white border border-stone-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs">
+            <h2 className="font-serif text-2xl sm:text-[26px] font-bold text-stone-900 tracking-tight leading-snug mb-3.5">
+              Libros sobre dieta keto y alimentación cetogénica
+            </h2>
+            <p className="text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
+              La alimentación cetogénica es un patrón nutricional basado en una distribución específica de grasas, proteínas y carbohidratos. Su aplicación requiere conocer los alimentos que forman parte de este enfoque, comprender el proceso de cetosis y organizar las comidas de acuerdo con sus principios. En esta colección encontrarás una publicación dedicada a la dieta keto, con contenidos sobre sus fundamentos, distintas modalidades, planificación alimentaria y aspectos relacionados con su aplicación y sostenibilidad.
+            </p>
+            <div className="mt-4 pt-3 border-t border-stone-100">
+              <Link
+                to="/keto"
+                className="inline-flex items-center gap-2 text-[15px] sm:text-[16px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Consultar el libro Guía Práctica Keto Paso a Paso</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Bloque 7: Desintoxicación */}
           <div className="mb-12 bg-white border border-stone-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs">
             <h2 className="font-serif text-2xl sm:text-[26px] font-bold text-stone-900 tracking-tight leading-snug mb-3.5">
               Libros sobre desintoxicación y cuidado personal
@@ -535,7 +579,7 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
             </div>
           </div>
 
-          {/* Bloque 7: Fertilidad */}
+          {/* Bloque 8: Fertilidad */}
           <div className="mb-12 bg-white border border-stone-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs">
             <h2 className="font-serif text-2xl sm:text-[26px] font-bold text-stone-900 tracking-tight leading-snug mb-3.5">
               Libros sobre fertilidad y conocimiento del cuerpo
@@ -554,13 +598,13 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
             </div>
           </div>
 
-          {/* Bloque 8: Cierre */}
+          {/* Bloque 9: Cierre */}
           <div className="mb-8">
             <h2 className="font-serif text-2xl sm:text-[26px] font-bold text-stone-900 tracking-tight leading-snug mb-3.5">
               Encuentra el libro de salud y bienestar que buscas
             </h2>
             <p className="text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
-              Explora los títulos de esta colección y consulta sus fichas individuales para conocer los temas que aborda cada publicación. Puedes descubrir libros sobre circulación, cuidado corporal, metabolismo, desintoxicación y fertilidad, y elegir la lectura que mejor se ajuste a tus intereses.
+              Explora los títulos de esta colección y consulta sus fichas individuales para conocer los temas que aborda cada publicación. Puedes descubrir libros sobre circulación, cuidado corporal, metabolismo, alimentación cetogénica, desintoxicación y fertilidad, y elegir la lectura que mejor se ajuste a tus intereses.
             </p>
           </div>
         </section>

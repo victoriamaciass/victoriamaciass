@@ -338,10 +338,10 @@ export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
     const cat = CATEGORIES_LIST.find(c => c.slug === 'cuerpo-salud')!;
     return {
       title: 'Libros de Salud, Cuidado del Cuerpo y Bienestar Físico | Victoria Maciass',
-      description: 'Descubre 7 libros y guías prácticas sobre salud corporal, varices, metabolismo, celulitis, sudoración excesiva, fertilidad y desintoxicación con Victoria Maciass.',
+      description: 'Descubre 8 libros y guías prácticas sobre salud corporal, varices, metabolismo, celulitis, sudoración excesiva, fertilidad, dieta keto y desintoxicación con Victoria Maciass.',
       canonical: `${BASE_URL}/cuerpo-salud`,
       ogTitle: 'Libros de Salud, Cuidado del Cuerpo y Bienestar Físico | Victoria Maciass',
-      ogDescription: 'Descubre 7 libros y guías prácticas sobre salud corporal, varices, metabolismo, celulitis, sudoración excesiva, fertilidad y desintoxicación con Victoria Maciass.',
+      ogDescription: 'Descubre 8 libros y guías prácticas sobre salud corporal, varices, metabolismo, celulitis, sudoración excesiva, fertilidad, dieta keto y desintoxicación con Victoria Maciass.',
       ogImage: 'https://ik.imagekit.io/hr20qlpupi/victoria/6-varices-libro.jpg',
       ogUrl: `${BASE_URL}/cuerpo-salud`,
       ogType: 'website',
@@ -730,6 +730,22 @@ export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
         ogUrl: `${BASE_URL}/fertilidad`,
         ogType: 'book',
         twitterCard: 'summary_large_image',
+        schemaJsonLd: getBookSchema(book),
+      };
+    }
+
+    if (book.slug === 'keto') {
+      return {
+        title: 'Guía Práctica Keto Paso a Paso: alimentación cetogénica | Victoria Maciass',
+        description: 'Comprende la cetosis, conoce los alimentos de la dieta keto y aprende a organizar menús, afrontar dificultades y valorar sus precauciones.',
+        canonical: `${BASE_URL}/keto`,
+        ogTitle: 'Guía Práctica Keto Paso a Paso: alimentación cetogénica | Victoria Maciass',
+        ogDescription: 'Comprende la cetosis, conoce los alimentos de la dieta keto y aprende a organizar menús, afrontar dificultades y valorar sus precauciones.',
+        ogImage: coverUrl || 'https://ik.imagekit.io/hr20qlpupi/victoria/22-keto-paso-a-paso-600.jpg',
+        ogUrl: `${BASE_URL}/keto`,
+        ogType: 'book',
+        twitterCard: 'summary_large_image',
+        robots: 'index, follow',
         schemaJsonLd: getBookSchema(book),
       };
     }

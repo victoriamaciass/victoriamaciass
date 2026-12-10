@@ -108,7 +108,7 @@ async function prerender() {
           `  <meta name="keywords" content="${escapeHtml(seo.keywords)}" />\n</head>`
         );
       }
-    } else if (route === '/motivacion' || route === '/mente' || route === '/numeros' || route === '/varices' || route === '/sudoracion' || route === '/celulitis' || route === '/metabolismo' || route === '/desintoxica' || route === '/desintoxicar-peso' || route === '/fertilidad' || route === '/conjuros' || route === '/ensaladas-sabores' || route === '/ensaladas-150' || route === '/recetas-bajar-peso' || route === '/recetas-fitness' || route === '/recetas-quinoa' || route === '/aderezos' || route === '/arte-paella' || route === '/paellas-100' || route === '/arroces-alma' || route === '/carnes-rojas' || route === '/sabores-irresistibles' || route === '/recetas-pollo' || route === '/recetas-variadas' || route === '/cocina-deliciosa' || route === '/cocina-espanol' || route === '/freidora-aire' || route === '/galletas-epicas' || route === '/sistema-inmunologico' || route === '/politica-privacidad' || route === '/politica-cookies' || route === '/terminos-condiciones' || route === '/aviso-legal') {
+    } else if (route === '/motivacion' || route === '/mente' || route === '/numeros' || route === '/varices' || route === '/sudoracion' || route === '/celulitis' || route === '/metabolismo' || route === '/desintoxica' || route === '/desintoxicar-peso' || route === '/fertilidad' || route === '/keto' || route === '/conjuros' || route === '/ensaladas-sabores' || route === '/ensaladas-150' || route === '/recetas-bajar-peso' || route === '/recetas-fitness' || route === '/recetas-quinoa' || route === '/aderezos' || route === '/arte-paella' || route === '/paellas-100' || route === '/arroces-alma' || route === '/carnes-rojas' || route === '/sabores-irresistibles' || route === '/recetas-pollo' || route === '/recetas-variadas' || route === '/cocina-deliciosa' || route === '/cocina-espanol' || route === '/freidora-aire' || route === '/galletas-epicas' || route === '/sistema-inmunologico' || route === '/politica-privacidad' || route === '/politica-cookies' || route === '/terminos-condiciones' || route === '/aviso-legal') {
       pageHtml = pageHtml.replace(/\s*<meta\s+name="keywords"\s+content=".*?"\s*\/?>\r?\n?/, '\n');
     }
 
@@ -1271,6 +1271,151 @@ async function prerender() {
       }
       if (content.includes('<meta name="keywords"')) {
         console.error('❌ ERROR: /fertilidad no debe incluir <meta name="keywords">');
+        failedChecks++;
+      }
+    }
+
+    // Z1b. Comprobación exhaustiva específica para /keto (Guía Práctica Keto Paso a Paso)
+    if (route === '/keto') {
+      const requiredKetoStrings = [
+        'Guía Práctica Keto Paso a Paso',
+        'Cómo entrar en cetosis, mantenerla y obtener resultados reales',
+        'Guía Práctica Keto Paso a Paso: alimentación cetogénica | Victoria Maciass',
+        'Comprende la cetosis, conoce los alimentos de la dieta keto y aprende a organizar menús, afrontar dificultades y valorar sus precauciones.',
+        'https://victoriamaciass.vercel.app/keto',
+        'https://www.amazon.com/dp/B0H6SRJ213',
+        'https://www.amazon.com/dp/B0H6SW2J48',
+        'https://www.amazon.com/dp/B0H6SMJV7Z',
+        'https://www.amazon.com/dp/B0H6RSHG9L',
+        'https://play.google.com/store/books/details?id=qHsmEgAAQBAJ',
+        'https://play.google.com/store/audiobooks/details?id=AQAAAEDGfFE8hM',
+        'amazon_audible_audiolibro3.png',
+        'Audiolibro/Amazon',
+        '22-keto-paso-a-paso-600.jpg',
+        'Portada del libro Guía Práctica Keto Paso a Paso de Victoria Maciass',
+        'Comprender la alimentación cetogénica antes de empezar',
+        'Qué ocurre en el organismo cuando cambia la fuente de energía',
+        'Elegir los alimentos con criterio',
+        'Organizar las comidas para que el método sea práctico',
+        'Reconocer los errores y las dificultades habituales',
+        'Keto y objetivos de composición corporal',
+        'Salud, suplementos y precauciones',
+        'Mantener los hábitos más allá de las primeras semanas',
+        'Una base para tomar decisiones mejor informadas',
+        'Conocer los principios, las posibilidades y las precauciones de la dieta keto es un punto de partida más sensato que adoptar reglas sin comprenderlas.',
+        'Cuerpo y salud',
+        '/cuerpo-salud',
+        'Comprar ahora',
+        '#opciones-compra',
+      ];
+      for (const str of requiredKetoStrings) {
+        if (!content.includes(str)) {
+          console.error(`❌ ERROR: /keto no contiene la cadena requerida: "${str}"`);
+          failedChecks++;
+        }
+      }
+      const ketoOrderUrls = [
+        'https://www.amazon.com/dp/B0H6SRJ213',
+        'https://www.amazon.com/dp/B0H6SW2J48',
+        'https://www.amazon.com/dp/B0H6SMJV7Z',
+        'https://www.amazon.com/dp/B0H6RSHG9L',
+        'https://play.google.com/store/books/details?id=qHsmEgAAQBAJ',
+        'https://play.google.com/store/audiobooks/details?id=AQAAAEDGfFE8hM',
+      ];
+      let prevIdx = -1;
+      for (const u of ketoOrderUrls) {
+        const idx = content.indexOf(u);
+        if (idx === -1 || idx <= prevIdx) {
+          console.error(`❌ ERROR: /keto no respeta el orden esperado de enlaces comerciales en ${u}`);
+          failedChecks++;
+        }
+        prevIdx = idx;
+      }
+      if (content.includes('<meta name="keywords"')) {
+        console.error('❌ ERROR: /keto no debe incluir <meta name="keywords">');
+        failedChecks++;
+      }
+    }
+
+    if (route === '/cuerpo-salud') {
+      const requiredCuerpoSaludStrings = [
+        '8 publicaciones disponibles',
+        'Libros sobre Salud, Bienestar y Cuidado del Cuerpo',
+        'Nutrición y dietas',
+        'Alimentación cetogénica',
+        'Publicaciones sobre los fundamentos de la dieta keto, la cetosis nutricional, la selección de alimentos y la planificación de comidas cetogénicas.',
+        'Guía Práctica Keto Paso a Paso',
+        'Cómo entrar en cetosis, mantenerla y obtener resultados reales',
+        'Una guía sobre alimentación cetogénica que explica los fundamentos de la cetosis, la selección de alimentos, la organización de menús y las cuestiones que deben tenerse en cuenta al adoptar este patrón nutricional.',
+        '22-keto-paso-a-paso-600.jpg',
+        'Libros sobre dieta keto y alimentación cetogénica',
+        'La alimentación cetogénica es un patrón nutricional basado en una distribución específica de grasas, proteínas y carbohidratos. Su aplicación requiere conocer los alimentos que forman parte de este enfoque, comprender el proceso de cetosis y organizar las comidas de acuerdo con sus principios. En esta colección encontrarás una publicación dedicada a la dieta keto, con contenidos sobre sus fundamentos, distintas modalidades, planificación alimentaria y aspectos relacionados con su aplicación y sostenibilidad.',
+        'Consultar el libro Guía Práctica Keto Paso a Paso',
+      ];
+      for (const str of requiredCuerpoSaludStrings) {
+        if (!content.includes(str)) {
+          console.error(`❌ ERROR: /cuerpo-salud no contiene la cadena requerida: "${str}"`);
+          failedChecks++;
+        }
+      }
+
+      const subthemesStart = content.indexOf('Explora los temas de salud y bienestar');
+      const catalogStart = content.indexOf('id="catalogo-salud-heading"');
+      const subthemesSlice =
+        subthemesStart !== -1 && catalogStart !== -1 && catalogStart > subthemesStart
+          ? content.slice(subthemesStart, catalogStart)
+          : '';
+
+      const subthemeOrder = [
+        'Circulación y varices',
+        'Sudoración y cuidado corporal',
+        'Celulitis y cuidado de la piel',
+        'Metabolismo y bienestar',
+        'Alimentación cetogénica',
+        'Desintoxicación y hábitos saludables',
+        'Fertilidad',
+      ];
+      let prevSubIdx = -1;
+      for (const sub of subthemeOrder) {
+        const idx = subthemesSlice.indexOf(sub);
+        if (idx === -1 || idx <= prevSubIdx) {
+          console.error(`❌ ERROR: /cuerpo-salud no respeta el orden esperado de subtemas en "${sub}"`);
+          failedChecks++;
+        }
+        prevSubIdx = idx;
+      }
+
+      const seoSectionStart = content.indexOf('Salud y bienestar: libros para conocer mejor el cuerpo');
+      const seoSectionSlice = seoSectionStart !== -1 ? content.slice(seoSectionStart) : '';
+
+      const seoSectionOrder = [
+        'Libros sobre varices y circulación',
+        'Libros sobre sudoración excesiva',
+        'Libros sobre celulitis y cuidado corporal',
+        'Libros sobre metabolismo y bienestar físico',
+        'Libros sobre dieta keto y alimentación cetogénica',
+        'Libros sobre desintoxicación y cuidado personal',
+        'Libros sobre fertilidad y conocimiento del cuerpo',
+      ];
+      let prevSeoIdx = -1;
+      for (const sec of seoSectionOrder) {
+        const idx = seoSectionSlice.indexOf(sec);
+        if (idx === -1 || idx <= prevSeoIdx) {
+          console.error(`❌ ERROR: /cuerpo-salud no respeta el orden esperado de apartados SEO en "${sec}"`);
+          failedChecks++;
+        }
+        prevSeoIdx = idx;
+      }
+
+      const bookCardMatches = content.match(/<article\b/g) ?? [];
+      if (bookCardMatches.length !== 8) {
+        console.error(`❌ ERROR: /cuerpo-salud debe renderizar exactamente 8 tarjetas de libros (encontradas: ${bookCardMatches.length})`);
+        failedChecks++;
+      }
+
+      const ketoCardTitleMatches = content.match(/Guía Práctica Keto Paso a Paso<\/a>/g) ?? [];
+      if (ketoCardTitleMatches.length !== 1) {
+        console.error(`❌ ERROR: /cuerpo-salud debe tener exactamente 1 tarjeta para Guía Práctica Keto Paso a Paso (encontradas: ${ketoCardTitleMatches.length})`);
         failedChecks++;
       }
     }

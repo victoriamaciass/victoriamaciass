@@ -34,6 +34,7 @@ export const BOOK_COVERS: Record<string, string> = {
   fertilidad: "https://ik.imagekit.io/hr20qlpupi/victoria/19-embarazo-libro.jpg",
   gatos: "https://ik.imagekit.io/hr20qlpupi/victoria/20-gatos-libro.jpg",
   costura: "https://ik.imagekit.io/hr20qlpupi/victoria/21-costura-libro.jpg",
+  keto: "https://ik.imagekit.io/hr20qlpupi/victoria/22-keto-paso-a-paso-600.jpg",
 
   // =========================================================================
   // 2. COCINA Y RECETAS (18 libros)
