@@ -344,6 +344,10 @@ export const BookDetailPage: React.FC = () => {
     .filter((item) => item.url.length > 0)
     .sort((a, b) => a.order - b.order);
 
+  const otherPlatforms = (book.otherPlatforms || []).filter(
+    (item) => item.label.trim().length > 0 && item.url.trim().length > 0
+  );
+
   return (
     <div className="min-h-screen bg-[#fbfbf9] text-stone-900 font-sans selection:bg-stone-200">
       
@@ -503,10 +507,34 @@ export const BookDetailPage: React.FC = () => {
                 </div>
 
                 {/* Mensaje si el libro aún no tiene enlaces comerciales cargados */}
-                {activeCommercialPlatforms.length === 0 && (
+                {activeCommercialPlatforms.length === 0 && otherPlatforms.length === 0 && (
                   <p className="text-xs text-stone-500 italic font-serif py-1">
                     Próximamente disponible en las principales plataformas comerciales.
                   </p>
+                )}
+
+                {/* Otras plataformas debajo de los iconos de venta, una debajo de otra */}
+                {otherPlatforms.length > 0 && (
+                  <div className="pt-2">
+                    <p className="text-xs sm:text-[13px] font-semibold tracking-wider uppercase text-stone-600 mb-2.5 font-sans">
+                      Otras plataformas:
+                    </p>
+                    <ul className="flex flex-col items-start gap-2">
+                      {otherPlatforms.map((platform) => (
+                        <li key={platform.label}>
+                          <a
+                            href={platform.url}
+                            target="_blank"
+                            rel="nofollow noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 py-0.5 text-sm sm:text-[15px] font-medium text-stone-800 hover:text-[#163a2b] hover:underline underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b]"
+                          >
+                            <span>{platform.label}</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-stone-400 shrink-0" aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
 
                 {/* Acciones especiales: Guardar en favoritos y Copiar enlace universal */}

@@ -1341,6 +1341,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0CDFKZ4HQ',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0CDF7YD17',
       ebookAmazon: 'https://www.amazon.com/dp/B0CDF6CK3F',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0CDF6CK3F',
     },
     titulo: 'Despertando la Mente',
     subtitulo: 'Guía práctica de meditación para principiantes. Descubre técnicas simples para mejorar tu bienestar mental y emocional',
@@ -1433,6 +1434,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0CDFKZ4HQ',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0CDF7YD17',
       ebookAmazon: 'https://www.amazon.com/dp/B0CDF6CK3F',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0CDF6CK3F',
     },
   },
   {
@@ -1515,6 +1517,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0C6VZ76P3',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0C6VZ7HQG',
       ebookAmazon: 'https://www.amazon.com/dp/B0C734JJDY',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0C734JJDY',
     },
     titulo: 'Motivación y Transformación Positiva',
     subtitulo: 'Despertando tu poder interior en un viaje de autodescubrimiento y crecimiento personal',
@@ -1580,6 +1583,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0C6VZ76P3',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0C6VZ7HQG',
       ebookAmazon: 'https://www.amazon.com/dp/B0C734JJDY',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0C734JJDY',
     },
   },
   {
@@ -1667,7 +1671,26 @@ export const BOOKS_DATA: Book[] = [
       hardcoverAmazon: 'https://www.amazon.com/dp/B0CCCMZW7H',
       ebookAmazon: 'https://www.amazon.com/dp/B0CCK7SRJZ',
       books2read: 'https://books2read.com/u/47jNGj',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0H9V19WN3',
     },
+    otherPlatforms: [
+      {
+        label: 'Audiobooks',
+        url: 'https://www.audiobooks.com/audiobook/9798240191435',
+      },
+      {
+        label: 'Libro FM',
+        url: 'https://libro.fm/audiobooks/9798240191435',
+      },
+      {
+        label: 'Apple',
+        url: 'https://books.apple.com/us/audiobook/id6793458013',
+      },
+      {
+        label: 'Spotify',
+        url: 'https://open.spotify.com/show/1hMMThVF0LT44e49u5LLwp',
+      },
+    ],
     titulo: 'La Magia de los Números',
     subtitulo: 'Desbloquea los secretos del universo, revela tu destino y empodérate a través del poder transformador de los números.',
     categoria: 'desarrollo-personal',
@@ -1737,6 +1760,7 @@ export const BOOKS_DATA: Book[] = [
       hardcoverAmazon: 'https://www.amazon.com/dp/B0CCCMZW7H',
       ebookAmazon: 'https://www.amazon.com/dp/B0CCK7SRJZ',
       books2read: 'https://books2read.com/u/47jNGj',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0H9V19WN3',
     },
   },
 

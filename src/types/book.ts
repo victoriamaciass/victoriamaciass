@@ -30,6 +30,11 @@ export interface BookPurchaseLinks {
 
 export type PurchaseLinks = BookPurchaseLinks;
 
+export interface BookOtherPlatform {
+  label: string;
+  url: string;
+}
+
 export interface Book {
   id: string;
   slug: string; // e.g. "varices", "ansiedad", "keto" (unique, lowercase, no spaces or accents)
@@ -58,6 +63,7 @@ export interface Book {
   isbn?: string;
   highlights?: string[];
   purchaseLinks: BookPurchaseLinks;
+  otherPlatforms?: BookOtherPlatform[];
   rating?: number;
   reviewsCount?: number;
   // Campos en español para compatibilidad
