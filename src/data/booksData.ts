@@ -1837,6 +1837,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B08L7MNXHV',
       hardcoverAmazon: 'https://www.amazon.com/dp/B09SFFKJXH',
       ebookAmazon: 'https://www.amazon.com/dp/B078J88JW7',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0HH9PL2QM',
     },
     titulo: 'Desintoxica tu cuerpo y mente',
     subtitulo: 'Guía para eliminar toxinas, recuperar energía y sentirte mejor',
@@ -1893,6 +1894,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B08L7MNXHV',
       hardcoverAmazon: 'https://www.amazon.com/dp/B09SFFKJXH',
       ebookAmazon: 'https://www.amazon.com/dp/B078J88JW7',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0HH9PL2QM',
     },
   },
   {
@@ -1974,6 +1976,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0C6BX58P7',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0D7TFYQMW',
       ebookAmazon: 'https://www.amazon.com/dp/B0C6H66QFJ',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0HH7LX1DJ',
     },
     titulo: 'Desintoxicar el cuerpo y bajar de peso al mismo tiempo',
     subtitulo: 'Plan de acción con recetas, ejercicios y estrategias para resultados reales',
@@ -2038,6 +2041,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0C6BX58P7',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0D7TFYQMW',
       ebookAmazon: 'https://www.amazon.com/dp/B0C6H66QFJ',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0HH7LX1DJ',
     },
   },
   {
@@ -2086,6 +2090,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0C6BR49GW',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0D6YCT1TF',
       ebookAmazon: 'https://www.amazon.com/dp/B0C6J65GBD',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0FCPYFTRN',
     },
     titulo: 'Domina tu Metabolismo',
     subtitulo: 'Rompe con el metabolismo lento, acelera tu quema de calorías y logra un peso saludable para siempre',
@@ -2118,6 +2123,7 @@ export const BOOKS_DATA: Book[] = [
       paperbackAmazon: 'https://www.amazon.com/dp/B0C6BR49GW',
       hardcoverAmazon: 'https://www.amazon.com/dp/B0D6YCT1TF',
       ebookAmazon: 'https://www.amazon.com/dp/B0C6J65GBD',
+      audiobookAmazon: 'https://www.amazon.com/dp/B0FCPYFTRN',
     },
   },
   {
