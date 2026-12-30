@@ -4,6 +4,14 @@ import { Book } from '../types/book';
 import { CATEGORIES_LIST, CategoryInfo } from './categoriesData';
 import { getBookCover } from './bookCovers';
 import { LEGAL_DOCUMENTS, LEGAL_ROUTES_ORDER, LegalDocumentData } from './legalDocuments';
+import type { BlogArticle, BlogCategoryInfo } from '../types/blog';
+import {
+  BLOG_CATEGORIES,
+  getBlogArticleRoute,
+  getBlogCategoryBySlug,
+  getPublishedArticleByRoute,
+  getPublishedBlogArticles,
+} from './blogData';
 
 export interface RouteSeoData {
   title: string;
@@ -272,6 +280,176 @@ function getLegalSchema(doc: LegalDocumentData): object {
 }
 
 /**
+ * Genera el Schema.org JSON-LD para la portada del blog (/blog)
+ */
+function getBlogHomeSchema(): object {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${BASE_URL}/blog#webpage`,
+        url: `${BASE_URL}/blog`,
+        name: 'Blog | Victoria Maciass',
+        description:
+          'Espacio editorial de Victoria Maciass organizado por categorías: mascotas, mente y emociones, crecimiento personal, cuerpo y salud, cocina y recetas, y manos y misterio.',
+        inLanguage: 'es',
+        isPartOf: {
+          '@id': `${BASE_URL}/#website`,
+        },
+        about: {
+          '@id': `${BASE_URL}/#author`,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${BASE_URL}/blog#breadcrumbs`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Inicio',
+            item: `${BASE_URL}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Blog',
+            item: `${BASE_URL}/blog`,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * Genera el Schema.org JSON-LD para una categoría del blog (/blog/:categoria)
+ * No emite BlogPosting ni ItemList ficticios mientras no haya artículos publicados.
+ */
+function getBlogCategorySchema(cat: BlogCategoryInfo): object {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${BASE_URL}${cat.route}#webpage`,
+        url: `${BASE_URL}${cat.route}`,
+        name: `${cat.title} — Blog | Victoria Maciass`,
+        description: cat.shortDescription,
+        inLanguage: 'es',
+        isPartOf: {
+          '@id': `${BASE_URL}/#website`,
+        },
+        about: {
+          '@id': `${BASE_URL}/#author`,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${BASE_URL}${cat.route}#breadcrumbs`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Inicio',
+            item: `${BASE_URL}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Blog',
+            item: `${BASE_URL}/blog`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: cat.title,
+            item: `${BASE_URL}${cat.route}`,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * Genera el Schema.org JSON-LD para un artículo real publicado del blog.
+ */
+function getBlogArticleSchema(article: BlogArticle, cat: BlogCategoryInfo): object {
+  const articleUrl = `${BASE_URL}${getBlogArticleRoute(article)}`;
+  const blogPosting: Record<string, unknown> = {
+    '@type': 'BlogPosting',
+    '@id': `${articleUrl}#article`,
+    url: articleUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': articleUrl,
+    },
+    headline: article.title,
+    description: article.seoDescription,
+    inLanguage: 'es',
+    datePublished: article.publishedAt,
+    articleSection: cat.title,
+    author: {
+      '@type': 'Person',
+      '@id': `${BASE_URL}/#author`,
+      name: 'Victoria Maciass',
+      url: `${BASE_URL}/`,
+    },
+    publisher: {
+      '@type': 'Person',
+      '@id': `${BASE_URL}/#author`,
+      name: 'Victoria Maciass',
+    },
+  };
+
+  if (article.updatedAt) {
+    blogPosting.dateModified = article.updatedAt;
+  }
+  if (article.coverImage?.src) {
+    blogPosting.image = article.coverImage.src;
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      blogPosting,
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${articleUrl}#breadcrumbs`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Inicio',
+            item: `${BASE_URL}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Blog',
+            item: `${BASE_URL}/blog`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: cat.title,
+            item: `${BASE_URL}${cat.route}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: article.title,
+            item: articleUrl,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/**
  * Obtiene los metadatos SEO unificados para cualquier ruta de la aplicación.
  * Esta es la ÚNICA FUENTE DE VERDAD para el prerenderizado y la navegación en React.
  */
@@ -420,6 +598,78 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
       robots: 'noindex, follow',
       schemaJsonLd: getLegalSchema(legalDoc),
     };
+  }
+
+  // 7c. BLOG EDITORIAL (/blog, /blog/:categoria, /blog/:categoria/:slug publicados)
+  if (cleanPath === '/blog') {
+    return {
+      title: 'Blog | Victoria Maciass',
+      description:
+        'Explora el blog de Victoria Maciass organizado en seis categorías temáticas: mascotas, mente y emociones, crecimiento personal, cuerpo y salud, cocina y recetas, y manos y misterio.',
+      canonical: `${BASE_URL}/blog`,
+      ogTitle: 'Blog | Victoria Maciass',
+      ogDescription:
+        'Explora el blog de Victoria Maciass organizado en seis categorías temáticas.',
+      ogImage: 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg',
+      ogUrl: `${BASE_URL}/blog`,
+      ogType: 'website',
+      twitterCard: 'summary_large_image',
+      robots: 'noindex, follow',
+      schemaJsonLd: getBlogHomeSchema(),
+    };
+  }
+
+  if (cleanPath.startsWith('/blog/')) {
+    const blogSegments = cleanPath.slice('/blog/'.length).split('/').filter(Boolean);
+
+    if (blogSegments.length === 1) {
+      const blogCategory = getBlogCategoryBySlug(blogSegments[0]);
+      if (blogCategory) {
+        return {
+          title: `${blogCategory.title} — Blog | Victoria Maciass`,
+          description: blogCategory.shortDescription,
+          canonical: `${BASE_URL}${blogCategory.route}`,
+          ogTitle: `${blogCategory.title} — Blog | Victoria Maciass`,
+          ogDescription: blogCategory.shortDescription,
+          ogImage: 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg',
+          ogUrl: `${BASE_URL}${blogCategory.route}`,
+          ogType: 'website',
+          twitterCard: 'summary_large_image',
+          robots: 'noindex, follow',
+          schemaJsonLd: getBlogCategorySchema(blogCategory),
+        };
+      }
+      return undefined;
+    }
+
+    if (blogSegments.length === 2) {
+      const [categorySlug, articleSlug] = blogSegments;
+      const blogCategory = getBlogCategoryBySlug(categorySlug);
+      const publishedArticle = getPublishedArticleByRoute(categorySlug, articleSlug);
+      if (blogCategory && publishedArticle) {
+        const articleUrl = `${BASE_URL}${getBlogArticleRoute(publishedArticle)}`;
+        const title = publishedArticle.seoTitle || `${publishedArticle.title} | Victoria Maciass`;
+        const image =
+          publishedArticle.coverImage?.src ||
+          'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg';
+        return {
+          title,
+          description: publishedArticle.seoDescription,
+          canonical: articleUrl,
+          ogTitle: title,
+          ogDescription: publishedArticle.seoDescription,
+          ogImage: image,
+          ogUrl: articleUrl,
+          ogType: 'article',
+          twitterCard: 'summary_large_image',
+          robots: 'index, follow',
+          schemaJsonLd: getBlogArticleSchema(publishedArticle, blogCategory),
+        };
+      }
+      return undefined;
+    }
+
+    return undefined;
   }
 
   // 8. FICHAS INDIVIDUALES DE LIBRO (40 LIBROS)
@@ -1094,6 +1344,13 @@ export function getAllPublicRoutes(): string[] {
   for (const legalSlug of LEGAL_ROUTES_ORDER) {
     routes.push(`/${legalSlug}`);
   }
+  routes.push('/blog');
+  for (const blogCat of BLOG_CATEGORIES) {
+    routes.push(blogCat.route);
+  }
+  for (const article of getPublishedBlogArticles()) {
+    routes.push(getBlogArticleRoute(article));
+  }
   return routes;
 }
 
@@ -1139,6 +1396,11 @@ export function useApplyRouteSeo(pathname: string) {
         document.head.appendChild(metaKw);
       }
       metaKw.setAttribute('content', seo.keywords);
+    } else if (pathname.startsWith('/blog')) {
+      const existingMetaKw = document.querySelector('meta[name="keywords"]');
+      if (existingMetaKw) {
+        existingMetaKw.remove();
+      }
     }
 
     // Open Graph

@@ -5,6 +5,9 @@ import { CategoryPage } from './pages/CategoryPage';
 import { BookDetailPage } from './pages/BookDetailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { LegalPage } from './pages/LegalPage';
+import { BlogHomePage } from './pages/BlogHomePage';
+import { BlogCategoryPage } from './pages/BlogCategoryPage';
+import { BlogArticlePage } from './pages/BlogArticlePage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 
@@ -36,6 +39,18 @@ export const AppRoutes: React.FC = () => {
         <Route path="/politica-cookies" element={<LegalPage slug="politica-cookies" />} />
         <Route path="/terminos-condiciones" element={<LegalPage slug="terminos-condiciones" />} />
         <Route path="/aviso-legal" element={<LegalPage slug="aviso-legal" />} />
+
+        {/* ==================================================================
+            BLOG EDITORIAL
+            ================================================================== */}
+        <Route path="/blog" element={<BlogHomePage />} />
+        <Route path="/blog/mascotas" element={<BlogCategoryPage categorySlug="mascotas" />} />
+        <Route path="/blog/mente" element={<BlogCategoryPage categorySlug="mente" />} />
+        <Route path="/blog/crecimiento" element={<BlogCategoryPage categorySlug="crecimiento" />} />
+        <Route path="/blog/cuerpo" element={<BlogCategoryPage categorySlug="cuerpo" />} />
+        <Route path="/blog/cocina" element={<BlogCategoryPage categorySlug="cocina" />} />
+        <Route path="/blog/manos" element={<BlogCategoryPage categorySlug="manos" />} />
+        <Route path="/blog/:categoria/:slug" element={<BlogArticlePage />} />
 
         {/* ==================================================================
             NIVEL 3: Páginas de Libro individuales (ej. /varices, /gallinas, /gatos)

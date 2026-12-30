@@ -8,6 +8,9 @@ export const GlobalNavbar: React.FC = () => {
   const location = useLocation();
 
   const isActive = (route: string) => {
+    if (route === '/blog') {
+      return location.pathname === '/blog' || location.pathname.startsWith('/blog/');
+    }
     return location.pathname === route;
   };
 
@@ -37,15 +40,15 @@ export const GlobalNavbar: React.FC = () => {
           </div>
         </div>
 
-        {/* A la derecha en escritorio: fila de enlaces directos a las 6 categorías */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+        {/* A la derecha en escritorio: fila de enlaces directos a las 6 categorías y Blog */}
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
           {CATEGORIES_LIST.map((cat) => {
             const active = isActive(cat.route);
             return (
               <Link
                 key={cat.slug}
                 to={cat.route}
-                className={`px-3.5 py-2 text-[15px] xl:text-[16px] font-medium rounded-lg transition-colors whitespace-nowrap ${
+                className={`px-2.5 xl:px-3.5 py-2 text-[14.5px] xl:text-[16px] font-medium rounded-lg transition-colors whitespace-nowrap ${
                   active
                     ? 'text-stone-950 bg-stone-200/80 font-semibold shadow-2xs'
                     : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100/90'
@@ -55,6 +58,16 @@ export const GlobalNavbar: React.FC = () => {
               </Link>
             );
           })}
+          <Link
+            to="/blog"
+            className={`px-2.5 xl:px-3.5 py-2 text-[14.5px] xl:text-[16px] font-medium rounded-lg transition-colors whitespace-nowrap ${
+              isActive('/blog')
+                ? 'text-stone-950 bg-stone-200/80 font-semibold shadow-2xs'
+                : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100/90'
+            }`}
+          >
+            Blog
+          </Link>
         </nav>
 
         {/* Botón de menú hamburguesa en móvil y tablet */}
@@ -94,7 +107,19 @@ export const GlobalNavbar: React.FC = () => {
               </Link>
             );
           })}
-          <div className="pt-2 border-t border-stone-200/80 mt-2">
+          <div className="pt-2 border-t border-stone-200/80 mt-2 space-y-1">
+            <Link
+              to="/blog"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex items-center justify-between px-3.5 py-3 text-[15px] sm:text-base rounded-lg transition-colors ${
+                isActive('/blog')
+                  ? 'text-stone-950 bg-stone-200/80 font-semibold'
+                  : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100'
+              }`}
+            >
+              <span>Blog</span>
+              <span className="text-sm text-stone-500 font-mono">→</span>
+            </Link>
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}

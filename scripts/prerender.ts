@@ -108,7 +108,7 @@ async function prerender() {
           `  <meta name="keywords" content="${escapeHtml(seo.keywords)}" />\n</head>`
         );
       }
-    } else if (route === '/motivacion' || route === '/mente' || route === '/numeros' || route === '/varices' || route === '/sudoracion' || route === '/celulitis' || route === '/metabolismo' || route === '/desintoxica' || route === '/desintoxicar-peso' || route === '/fertilidad' || route === '/keto' || route === '/conjuros' || route === '/ensaladas-sabores' || route === '/ensaladas-150' || route === '/recetas-bajar-peso' || route === '/recetas-fitness' || route === '/recetas-quinoa' || route === '/aderezos' || route === '/arte-paella' || route === '/paellas-100' || route === '/arroces-alma' || route === '/carnes-rojas' || route === '/sabores-irresistibles' || route === '/recetas-pollo' || route === '/recetas-variadas' || route === '/cocina-deliciosa' || route === '/cocina-espanol' || route === '/freidora-aire' || route === '/galletas-epicas' || route === '/sistema-inmunologico' || route === '/politica-privacidad' || route === '/politica-cookies' || route === '/terminos-condiciones' || route === '/aviso-legal') {
+    } else if ((route.startsWith('/blog') && !seo.keywords) || route === '/motivacion' || route === '/mente' || route === '/numeros' || route === '/varices' || route === '/sudoracion' || route === '/celulitis' || route === '/metabolismo' || route === '/desintoxica' || route === '/desintoxicar-peso' || route === '/fertilidad' || route === '/keto' || route === '/conjuros' || route === '/ensaladas-sabores' || route === '/ensaladas-150' || route === '/recetas-bajar-peso' || route === '/recetas-fitness' || route === '/recetas-quinoa' || route === '/aderezos' || route === '/arte-paella' || route === '/paellas-100' || route === '/arroces-alma' || route === '/carnes-rojas' || route === '/sabores-irresistibles' || route === '/recetas-pollo' || route === '/recetas-variadas' || route === '/cocina-deliciosa' || route === '/cocina-espanol' || route === '/freidora-aire' || route === '/galletas-epicas' || route === '/sistema-inmunologico' || route === '/politica-privacidad' || route === '/politica-cookies' || route === '/terminos-condiciones' || route === '/aviso-legal') {
       pageHtml = pageHtml.replace(/\s*<meta\s+name="keywords"\s+content=".*?"\s*\/?>\r?\n?/, '\n');
     }
 
@@ -180,7 +180,9 @@ async function prerender() {
       }
       // Generar tanto clean/index.html como clean.html para compatibilidad total con Vercel
       fs.writeFileSync(path.resolve(routeSubDir, 'index.html'), pageHtml, 'utf-8');
-      fs.writeFileSync(path.resolve(distDir, `${clean}.html`), pageHtml, 'utf-8');
+      const cleanHtmlPath = path.resolve(distDir, `${clean}.html`);
+      fs.mkdirSync(path.dirname(cleanHtmlPath), { recursive: true });
+      fs.writeFileSync(cleanHtmlPath, pageHtml, 'utf-8');
     }
     processedCount++;
   }
@@ -277,7 +279,12 @@ async function prerender() {
   console.log(`✅ ${processedCount} archivos HTML generados con éxito en dist/ (más dist/404.html y sitemap.xml con ${validSitemapUrls.length} URLs).`);
 
   // 5. VERIFICACIÓN AUTOMATIZADA COMPLETA DE TODAS LAS RUTAS Y DEL SITEMAP
-  const expectedSitemapRoutes = routes.filter((r) => !excludedLegalRoutes.has(r));
+  const expectedSitemapRoutes = routes.filter((r) => {
+    if (excludedLegalRoutes.has(r)) return false;
+    const seo = getSeoForRoute(r);
+    if (!seo || seo.robots?.includes('noindex')) return false;
+    return true;
+  });
   console.log(`\n🔍 Ejecutando verificación automática de calidad y SEO (${routes.length} HTML públicos y ${expectedSitemapRoutes.length} URLs en sitemap.xml)...`);
   let failedChecks = 0;
 
@@ -407,7 +414,7 @@ async function prerender() {
     // F2. Botón CTA "Comprar ahora" y ancla "opciones-compra" en las 40 fichas individuales
     const categoryRoutes = ['/cocina', '/mascotas', '/mente-emociones', '/crecimiento-personal', '/cuerpo-salud', '/manos-misterio'];
     const legalRoutes = ['/politica-privacidad', '/politica-cookies', '/terminos-condiciones', '/aviso-legal'];
-    if (route !== '/' && !categoryRoutes.includes(route) && !legalRoutes.includes(route)) {
+    if (route !== '/' && !categoryRoutes.includes(route) && !legalRoutes.includes(route) && !route.startsWith('/blog')) {
       if (!content.includes('Comprar ahora')) {
         console.error(`❌ ERROR: No se encontró el botón "Comprar ahora" en la ficha ${route}`);
         failedChecks++;
@@ -469,6 +476,16 @@ async function prerender() {
       }
       if (content.includes('<meta name="keywords"')) {
         console.error(`❌ ERROR: La página legal ${route} no debe heredar <meta name="keywords"> de la Home`);
+        failedChecks++;
+      }
+    } else if (route.startsWith('/blog')) {
+      const expectedRobots = seo.robots || 'index, follow';
+      if (!content.includes(`<meta name="robots" content="${expectedRobots}" />`)) {
+        console.error(`❌ ERROR: La ruta de blog ${route} no incluye <meta name="robots" content="${expectedRobots}" />`);
+        failedChecks++;
+      }
+      if (!seo.keywords && content.includes('<meta name="keywords"')) {
+        console.error(`❌ ERROR: La ruta de blog ${route} no debe heredar <meta name="keywords"> de la Home`);
         failedChecks++;
       }
     } else {
