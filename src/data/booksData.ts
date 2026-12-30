@@ -3,8 +3,8 @@
  * CATÁLOGO CENTRAL DE LIBROS — VICTORIA MACIASS
  * =============================================================================
  * 
- * Este archivo centraliza la totalidad de los libros de la autora (39 libros en total:
- * 21 libros en 5 temáticas principales + 18 libros del recetario agrupados por serie).
+ * Este archivo centraliza la totalidad de los libros de la autora (40 libros en total:
+ * 22 libros en 5 temáticas principales + 18 libros del recetario agrupados por serie).
  * 
  * CÓMO AÑADIR UN NUEVO LIBRO:
  * 1. Agrega un objeto a `BOOKS_DATA`.

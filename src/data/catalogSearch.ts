@@ -1090,7 +1090,7 @@ export function isQueryTooShort(rawQuery: string): boolean {
 }
 
 /**
- * Ejecuta una búsqueda instantánea local sobre los 39 libros del catálogo
+ * Ejecuta una búsqueda instantánea local sobre los 40 libros del catálogo
  * con normalización, expansión temática y ordenación por relevancia.
  */
 export function searchCatalogBooks(rawQuery: string): BookSearchResult[] {

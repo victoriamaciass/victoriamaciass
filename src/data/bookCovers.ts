@@ -6,7 +6,7 @@
  * Mapeo centralizado e independiente entre el slug de cada libro y la URL
  * de su portada oficial alojada en ImageKit.
  *
- * Catálogo completo: 39 libros (21 temáticas generales + 18 de cocina y recetas).
+ * Catálogo completo: 40 libros (22 temáticas generales + 18 de cocina y recetas).
  */
 
 export const BOOK_COVERS: Record<string, string> = {

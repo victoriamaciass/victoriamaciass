@@ -55,7 +55,7 @@ function getHomeSchema(): object {
         '@id': `${BASE_URL}/#collection`,
         url: `${BASE_URL}/`,
         name: 'Libros y Guías Prácticas | Victoria Maciass',
-        description: 'Descubre 39 libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.',
+        description: `Descubre ${BOOKS_DATA.length} libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.`,
         isPartOf: {
           '@id': `${BASE_URL}/#website`,
         },
@@ -266,7 +266,7 @@ export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
   if (cleanPath === '/') {
     return {
       title: 'Libros y Guías Prácticas | Victoria Maciass',
-      description: 'Descubre 39 libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.',
+      description: `Descubre ${BOOKS_DATA.length} libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.`,
       canonical: `${BASE_URL}/`,
       ogTitle: 'Victoria Maciass | Libros y Guías Prácticas',
       ogDescription: 'Explora un catálogo de libros y guías prácticas sobre cocina, mascotas, salud, bienestar, crecimiento personal y creatividad.',
@@ -292,6 +292,7 @@ export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
       ogUrl: `${BASE_URL}/mascotas`,
       ogType: 'website',
       twitterCard: 'summary_large_image',
+      keywords: 'libros sobre mascotas, libros sobre perros, libros sobre gatos, libros sobre gallinas, guías de cuidado animal, adiestramiento canino, comportamiento de los gatos, cría de gallinas, Victoria Maciass',
       schemaJsonLd: getCategorySchema(cat, books),
     };
   }
@@ -405,7 +406,7 @@ export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
     };
   }
 
-  // 8. FICHAS INDIVIDUALES DE LIBRO (39 LIBROS)
+  // 8. FICHAS INDIVIDUALES DE LIBRO (40 LIBROS)
   const bookSlug = cleanPath.replace(/^\//, '');
   const book = BOOKS_DATA.find(b => b.slug.toLowerCase() === bookSlug.toLowerCase());
   if (book) {
@@ -1053,7 +1054,7 @@ export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
 }
 
 /**
- * Lista de todas las rutas públicas del sitio (Home, 6 categorías, 39 libros y 4 páginas legales)
+ * Lista de todas las rutas públicas del sitio (Home, 6 categorías, 40 libros y 4 páginas legales)
  */
 export function getAllPublicRoutes(): string[] {
   const routes = ['/'];
@@ -1139,14 +1140,26 @@ export function useApplyRouteSeo(pathname: string) {
     let twImage = document.querySelector('meta[name="twitter:image"]');
     if (twImage) twImage.setAttribute('content', seo.ogImage);
 
-    // Schema.org JSON-LD unificado
+    // Schema.org JSON-LD unificado (reutiliza el nodo existente y elimina duplicados)
     const schemaScriptId = 'unified-route-jsonld';
     let scriptElement = document.getElementById(schemaScriptId) as HTMLScriptElement | null;
+    const allJsonLdScripts = Array.from(
+      document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')
+    );
+    if (!scriptElement && allJsonLdScripts.length > 0) {
+      scriptElement = allJsonLdScripts[0];
+      scriptElement.id = schemaScriptId;
+    }
     if (!scriptElement) {
       scriptElement = document.createElement('script');
       scriptElement.id = schemaScriptId;
       scriptElement.type = 'application/ld+json';
       document.head.appendChild(scriptElement);
+    }
+    for (const existing of allJsonLdScripts) {
+      if (existing !== scriptElement) {
+        existing.remove();
+      }
     }
     scriptElement.textContent = JSON.stringify(seo.schemaJsonLd);
   }, [pathname]);

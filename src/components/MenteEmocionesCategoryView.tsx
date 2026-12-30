@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { CategoryInfo, CATEGORIES_LIST } from '../data/categoriesData';
@@ -49,171 +49,15 @@ const MENTE_BOOKS: MenteBookItem[] = [
   {
     slug: 'suenos',
     title: 'El Libro de los Sueños',
-    subtitle: 'Exploración, simbolismo y significados del mundo onírico y el descanso.',
+    subtitle: 'Cuentos clásicos cortos, fábulas y aventuras para leer en familia antes de dormir.',
     description:
-      'Una mirada profunda y curiosa a los mensajes del inconsciente, las imágenes nocturnas y la interpretación de los sueños.',
+      'Una colección de 93 cuentos clásicos adaptados, fábulas y relatos de fantasía pensados para compartir en familia y despertar la imaginación.',
     coverUrl: 'https://ik.imagekit.io/hr20qlpupi/victoria/9-cuentos-libro.jpg',
     altText: 'Portada del libro El Libro de los Sueños de Victoria Maciass',
   },
 ];
 
 export const MenteEmocionesCategoryView: React.FC<MenteEmocionesCategoryViewProps> = ({ categoryInfo }) => {
-  // Metadatos SEO específicos de Mente y emociones
-  useEffect(() => {
-    document.title = 'Libros sobre Ansiedad y Bienestar Emocional | Victoria Maciass';
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        'content',
-        'Descubre libros sobre ansiedad, ataques de pánico, sueños y bienestar emocional. Explora guías y publicaciones sobre mente y emociones.'
-      );
-    }
-
-    let metaKeywords = document.querySelector('meta[name="keywords"]');
-    if (metaKeywords) {
-      metaKeywords.setAttribute(
-        'content',
-        'libros sobre ansiedad, libros sobre ataques de pánico, libros sobre bienestar emocional, libros sobre emociones, libros sobre sueños, interpretación de sueños, serenidad mental, Victoria Maciass'
-      );
-    }
-
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) {
-      canonical.setAttribute('href', 'https://victoriamaciass.vercel.app/mente-emociones');
-    }
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute(
-        'content',
-        'Libros sobre Ansiedad y Bienestar Emocional | Victoria Maciass'
-      );
-    }
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) {
-      ogDesc.setAttribute(
-        'content',
-        'Descubre libros sobre ansiedad, ataques de pánico, sueños y bienestar emocional. Explora guías y publicaciones sobre mente y emociones.'
-      );
-    }
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) {
-      ogUrl.setAttribute('content', 'https://victoriamaciass.vercel.app/mente-emociones');
-    }
-
-    const ogImage = document.querySelector('meta[property="og:image"]');
-    if (ogImage) {
-      ogImage.setAttribute(
-        'content',
-        'https://ik.imagekit.io/hr20qlpupi/victoria/3-ansiedad1-libro.jpg'
-      );
-    }
-
-    const twitterImage = document.querySelector('meta[name="twitter:image"]');
-    if (twitterImage) {
-      twitterImage.setAttribute(
-        'content',
-        'https://ik.imagekit.io/hr20qlpupi/victoria/3-ansiedad1-libro.jpg'
-      );
-    }
-
-    // Inyección de Schema.org JSON-LD específico para Mente y emociones
-    const schemaScriptId = 'schema-mente-emociones-jsonld';
-    let scriptElement = document.getElementById(schemaScriptId) as HTMLScriptElement | null;
-    if (!scriptElement) {
-      scriptElement = document.createElement('script');
-      scriptElement.id = schemaScriptId;
-      scriptElement.type = 'application/ld+json';
-      document.head.appendChild(scriptElement);
-    }
-
-    const schemaData = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'CollectionPage',
-          '@id': 'https://victoriamaciass.vercel.app/mente-emociones#collection',
-          url: 'https://victoriamaciass.vercel.app/mente-emociones',
-          name: 'Libros sobre Ansiedad y Bienestar Emocional | Victoria Maciass',
-          description:
-            'Descubre libros sobre ansiedad, ataques de pánico, sueños y bienestar emocional. Explora guías y publicaciones sobre mente y emociones.',
-          isPartOf: {
-            '@id': 'https://victoriamaciass.vercel.app/#website',
-          },
-          about: {
-            '@id': 'https://victoriamaciass.vercel.app/#author',
-          },
-        },
-        {
-          '@type': 'BreadcrumbList',
-          '@id': 'https://victoriamaciass.vercel.app/mente-emociones#breadcrumbs',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Inicio',
-              item: 'https://victoriamaciass.vercel.app/',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Mente y emociones',
-              item: 'https://victoriamaciass.vercel.app/mente-emociones',
-            },
-          ],
-        },
-        {
-          '@type': 'ItemList',
-          '@id': 'https://victoriamaciass.vercel.app/mente-emociones#itemlist',
-          name: 'Libros sobre Ansiedad, Emociones y Sueños',
-          numberOfItems: 4,
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Una Vida sin Ansiedad ni Ataques de Pánico',
-              url: 'https://victoriamaciass.vercel.app/ansiedad-vida',
-              image: 'https://ik.imagekit.io/hr20qlpupi/victoria/3-ansiedad1-libro.jpg',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Libérate de la Ansiedad y los Ataques de Pánico',
-              url: 'https://victoriamaciass.vercel.app/ansiedad-liberate',
-              image: 'https://ik.imagekit.io/hr20qlpupi/victoria/4-ansiedad2-libro.jpg',
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: 'Cómo controlar la ansiedad',
-              url: 'https://victoriamaciass.vercel.app/ansiedad-control',
-              image: 'https://ik.imagekit.io/hr20qlpupi/victoria/5-ansiedad3-libro.jpg',
-            },
-            {
-              '@type': 'ListItem',
-              position: 4,
-              name: 'El Libro de los Sueños',
-              url: 'https://victoriamaciass.vercel.app/suenos',
-              image: 'https://ik.imagekit.io/hr20qlpupi/victoria/9-cuentos-libro.jpg',
-            },
-          ],
-        },
-      ],
-    };
-
-    scriptElement.textContent = JSON.stringify(schemaData);
-
-    return () => {
-      const el = document.getElementById(schemaScriptId);
-      if (el) {
-        el.remove();
-      }
-    };
-  }, []);
-
   return (
     <div className="min-h-screen bg-[#fbfbf9] text-stone-900 font-sans selection:bg-stone-200">
       {/* 1. Barra de Navegación Global */}
@@ -283,13 +127,13 @@ export const MenteEmocionesCategoryView: React.FC<MenteEmocionesCategoryViewProp
 
             <div className="bg-white border border-stone-200/90 rounded-xl p-5 sm:p-6 shadow-2xs hover:border-stone-400 transition-colors">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#163a2b] block mb-1 font-sans">
-                Mundo onírico
+                Lectura en familia
               </span>
               <h3 className="font-serif text-lg sm:text-[20px] font-bold text-stone-900 mb-2">
-                Sueños
+                Cuentos para dormir
               </h3>
               <p className="text-xs sm:text-[13.5px] text-stone-700 leading-relaxed font-sans">
-                Exploración de los sueños, su simbolismo tradicional y diferentes perspectivas sobre su interpretación.
+                Cuentos clásicos cortos, fábulas y aventuras para imaginar, compartir valores y disfrutar en familia antes de dormir.
               </p>
             </div>
 

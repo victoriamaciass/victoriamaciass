@@ -165,8 +165,8 @@ async function prerender() {
     // 7. Reemplazar Schema.org JSON-LD
     const jsonLdString = JSON.stringify(seo.schemaJsonLd, null, 2);
     pageHtml = pageHtml.replace(
-      /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script type="application/ld+json">\n${jsonLdString}\n    </script>`
+      /<script(?:\s+id="unified-route-jsonld")?\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script id="unified-route-jsonld" type="application/ld+json">\n${jsonLdString}\n    </script>`
     );
 
     // Guardar archivo HTML en disco
@@ -404,7 +404,7 @@ async function prerender() {
       failedChecks++;
     }
 
-    // F2. Botón CTA "Comprar ahora" y ancla "opciones-compra" en las 39 fichas individuales
+    // F2. Botón CTA "Comprar ahora" y ancla "opciones-compra" en las 40 fichas individuales
     const categoryRoutes = ['/cocina', '/mascotas', '/mente-emociones', '/crecimiento-personal', '/cuerpo-salud', '/manos-misterio'];
     const legalRoutes = ['/politica-privacidad', '/politica-cookies', '/terminos-condiciones', '/aviso-legal'];
     if (route !== '/' && !categoryRoutes.includes(route) && !legalRoutes.includes(route)) {

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, BookOpen } from 'lucide-react';
 import { CategoryInfo, CATEGORIES_LIST } from '../data/categoriesData';
@@ -49,156 +49,6 @@ const MASCOTAS_BOOKS: MascotasBookItem[] = [
 ];
 
 export const MascotasCategoryView: React.FC<MascotasCategoryViewProps> = ({ categoryInfo }) => {
-  // Configuración de metadatos SEO específicos de la categoría Mascotas
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = 'Libros sobre Mascotas: Perros, Gatos y Gallinas | Victoria Maciass';
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        'content',
-        'Descubre libros y guías prácticas sobre perros, gatos y gallinas. Aprende sobre sus cuidados, comportamiento, educación y convivencia.'
-      );
-    }
-
-    let metaKeywords = document.querySelector('meta[name="keywords"]');
-    if (metaKeywords) {
-      metaKeywords.setAttribute(
-        'content',
-        'libros sobre mascotas, libros sobre perros, libros sobre gatos, libros sobre gallinas, guías de cuidado animal, adiestramiento canino, comportamiento de los gatos, cría de gallinas, Victoria Maciass'
-      );
-    }
-
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) {
-      canonical.setAttribute('href', 'https://victoriamaciass.vercel.app/mascotas');
-    }
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute(
-        'content',
-        'Libros sobre Mascotas: Perros, Gatos y Gallinas | Victoria Maciass'
-      );
-    }
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) {
-      ogDesc.setAttribute(
-        'content',
-        'Descubre libros y guías prácticas sobre perros, gatos y gallinas. Aprende sobre sus cuidados, comportamiento, educación y convivencia.'
-      );
-    }
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) {
-      ogUrl.setAttribute('content', 'https://victoriamaciass.vercel.app/mascotas');
-    }
-
-    const ogImage = document.querySelector('meta[property="og:image"]');
-    if (ogImage) {
-      ogImage.setAttribute(
-        'content',
-        'https://ik.imagekit.io/hr20qlpupi/victoria/1-gallinas-libro.jpg'
-      );
-    }
-
-    const twitterImage = document.querySelector('meta[name="twitter:image"]');
-    if (twitterImage) {
-      twitterImage.setAttribute(
-        'content',
-        'https://ik.imagekit.io/hr20qlpupi/victoria/1-gallinas-libro.jpg'
-      );
-    }
-
-    // Inyección de Schema.org JSON-LD específico para Mascotas
-    const schemaScriptId = 'schema-mascotas-jsonld';
-    let scriptElement = document.getElementById(schemaScriptId) as HTMLScriptElement | null;
-    if (!scriptElement) {
-      scriptElement = document.createElement('script');
-      scriptElement.id = schemaScriptId;
-      scriptElement.type = 'application/ld+json';
-      document.head.appendChild(scriptElement);
-    }
-
-    const schemaData = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'CollectionPage',
-          '@id': 'https://victoriamaciass.vercel.app/mascotas#collection',
-          url: 'https://victoriamaciass.vercel.app/mascotas',
-          name: 'Libros sobre Mascotas: Perros, Gatos y Gallinas | Victoria Maciass',
-          description:
-            'Descubre libros y guías prácticas sobre perros, gatos y gallinas. Aprende sobre sus cuidados, comportamiento, educación y convivencia.',
-          isPartOf: {
-            '@id': 'https://victoriamaciass.vercel.app/#website',
-          },
-          about: {
-            '@id': 'https://victoriamaciass.vercel.app/#author',
-          },
-        },
-        {
-          '@type': 'BreadcrumbList',
-          '@id': 'https://victoriamaciass.vercel.app/mascotas#breadcrumbs',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Inicio',
-              item: 'https://victoriamaciass.vercel.app/',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Mascotas',
-              item: 'https://victoriamaciass.vercel.app/mascotas',
-            },
-          ],
-        },
-        {
-          '@type': 'ItemList',
-          '@id': 'https://victoriamaciass.vercel.app/mascotas#itemlist',
-          name: 'Libros y guías sobre perros, gatos y gallinas',
-          numberOfItems: 3,
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'La Guía De Las Gallinas',
-              url: 'https://victoriamaciass.vercel.app/gallinas',
-              image: 'https://ik.imagekit.io/hr20qlpupi/victoria/1-gallinas-libro.jpg',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Adiestramiento Canino',
-              url: 'https://victoriamaciass.vercel.app/perros',
-              image: 'https://ik.imagekit.io/hr20qlpupi/victoria/2-perros-libro.jpg',
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: 'El Arte de Amar a un Gato',
-              url: 'https://victoriamaciass.vercel.app/gatos',
-              image: 'https://ik.imagekit.io/hr20qlpupi/victoria/20-gatos-libro.jpg',
-            },
-          ],
-        },
-      ],
-    };
-
-    scriptElement.textContent = JSON.stringify(schemaData);
-
-    return () => {
-      const el = document.getElementById(schemaScriptId);
-      if (el) {
-        el.remove();
-      }
-    };
-  }, []);
-
   return (
     <div className="min-h-screen bg-[#fbfbf9] text-stone-900 font-sans selection:bg-stone-200">
       {/* 1. Header Global */}
@@ -414,7 +264,7 @@ export const MascotasCategoryView: React.FC<MascotasCategoryViewProps> = ({ cate
                 Los gatos tienen formas particulares de comunicarse, relacionarse y expresar sus necesidades. Comprender sus comportamientos puede ayudar a mejorar la convivencia y a conocer mejor su mundo.
               </p>
               <p>
-                En esta colección encontrarás <Link to="/gatos" className="font-semibold text-stone-900 underline decoration-stone-400 hover:decoration-stone-900 transition-colors">El Arte de Amar a un Gato</Link>, una publicación dedicada a comprender, cuidar y convivir con los compañeros felinos.
+                En esta colección encontrarás <span className="font-semibold text-stone-900">El Arte de Amar a un Gato</span>, una publicación dedicada a comprender, cuidar y convivir con los compañeros felinos.
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-stone-100">
@@ -434,7 +284,7 @@ export const MascotasCategoryView: React.FC<MascotasCategoryViewProps> = ({ cate
               Libros sobre gallinas: cría y cuidados
             </h2>
             <p className="text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
-              La cría de gallinas requiere conocer aspectos como su alimentación, alojamiento, comportamiento y cuidados. <Link to="/gallinas" className="font-semibold text-stone-900 underline decoration-stone-400 hover:decoration-stone-900 transition-colors">La Guía de las Gallinas</Link> aborda esta temática y ofrece una introducción a diferentes aspectos de la crianza y atención de estas aves.
+              La cría de gallinas requiere conocer aspectos como su alimentación, alojamiento, comportamiento y cuidados. <span className="font-semibold text-stone-900">La Guía de las Gallinas</span> aborda esta temática y ofrece una introducción a diferentes aspectos de la crianza y atención de estas aves.
             </p>
             <div className="mt-4 pt-3 border-t border-stone-100">
               <Link

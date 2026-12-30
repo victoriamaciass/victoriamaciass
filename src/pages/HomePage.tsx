@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 import { GlobalNavbar } from '../components/GlobalNavbar';
 import { CatalogSearchSection } from '../components/CatalogSearchSection';
 import { Footer } from '../components/Footer';
+import { BOOKS_DATA } from '../data/booksData';
 
 interface CategoryEditorialBlock {
   id: string;
@@ -23,7 +24,7 @@ export const HomePage: React.FC = () => {
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Descubre 39 libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.'
+        `Descubre ${BOOKS_DATA.length} libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.`
       );
     }
 
@@ -67,7 +68,7 @@ export const HomePage: React.FC = () => {
       route: '/mente-emociones',
       description:
         'Publicaciones sobre ansiedad, ataques de pánico, sueños y bienestar emocional. Una colección para explorar diferentes aspectos de la relación entre la mente, las emociones y las experiencias cotidianas, mediante explicaciones y contenidos prácticos.',
-      includes: 'libros sobre ansiedad, ataques de pánico, interpretación de sueños y serenidad diaria.',
+      includes: 'libros sobre ansiedad, ataques de pánico, cuentos para dormir en familia y serenidad diaria.',
       buttonLabel: 'Ver los libros de Mente y emociones',
     },
     {
@@ -140,7 +141,7 @@ export const HomePage: React.FC = () => {
 
             <div className="mt-5 sm:mt-6 space-y-4 text-[16px] sm:text-[17px] md:text-[18px] text-stone-700 leading-relaxed max-w-2xl mx-auto font-sans">
               <p>
-                Esta biblioteca reúne 39 libros y guías prácticas organizados en seis áreas temáticas. Sus publicaciones abordan cuestiones cotidianas relacionadas con el cuidado personal, el bienestar emocional, los animales, la cocina y la creatividad.
+                {`Esta biblioteca reúne ${BOOKS_DATA.length} libros y guías prácticas organizados en seis áreas temáticas. Sus publicaciones abordan cuestiones cotidianas relacionadas con el cuidado personal, el bienestar emocional, los animales, la cocina y la creatividad.`}
               </p>
               <p>
                 Cada colección ofrece contenidos específicos, explicaciones claras y propuestas prácticas para quienes desean aprender, consultar información y descubrir nuevas ideas. Explora las diferentes temáticas y encuentra los libros que mejor se ajusten a tus intereses.

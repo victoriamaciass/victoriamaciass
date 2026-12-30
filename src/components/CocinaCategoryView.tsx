@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { CategoryInfo, CATEGORIES_LIST } from '../data/categoriesData';
@@ -191,131 +191,6 @@ const COOKING_BOOKS: CookingBookItem[] = [
 
 export const CocinaCategoryView: React.FC<CocinaCategoryViewProps> = ({ categoryInfo }) => {
   const [selectedFilter, setSelectedFilter] = useState<'todas' | 'saludable' | 'mediterranea' | 'variadas'>('todas');
-
-  // Metadatos SEO específicos de Cocina y recetas
-  useEffect(() => {
-    document.title = 'Libros de Cocina y Recetas: Recetarios Variados | Victoria Maciass';
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        'content',
-        'Descubre 18 libros de cocina y recetas: ensaladas, quinoa, carnes, pollo, paellas, arroces, galletas y cocina saludable. Explora los recetarios de Victoria Maciass.'
-      );
-    }
-
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) {
-      canonical.setAttribute('href', 'https://victoriamaciass.vercel.app/cocina');
-    }
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute(
-        'content',
-        'Libros de Cocina y Recetas | Victoria Maciass'
-      );
-    }
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) {
-      ogDesc.setAttribute(
-        'content',
-        'Explora 18 libros de cocina con recetas saludables, ensaladas, paellas, arroces, carnes, pollo, galletas y propuestas variadas.'
-      );
-    }
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) {
-      ogUrl.setAttribute('content', 'https://victoriamaciass.vercel.app/cocina');
-    }
-
-    const ogImage = document.querySelector('meta[property="og:image"]');
-    if (ogImage) {
-      ogImage.setAttribute(
-        'content',
-        'https://ik.imagekit.io/hr20qlpupi/victoria/8-paella-arte-libro-600.jpg'
-      );
-    }
-
-    const twitterImage = document.querySelector('meta[name="twitter:image"]');
-    if (twitterImage) {
-      twitterImage.setAttribute(
-        'content',
-        'https://ik.imagekit.io/hr20qlpupi/victoria/8-paella-arte-libro-600.jpg'
-      );
-    }
-
-    // Inyección de Schema.org JSON-LD específico para Cocina y recetas
-    const schemaScriptId = 'schema-cocina-jsonld';
-    let scriptElement = document.getElementById(schemaScriptId) as HTMLScriptElement | null;
-    if (!scriptElement) {
-      scriptElement = document.createElement('script');
-      scriptElement.id = schemaScriptId;
-      scriptElement.type = 'application/ld+json';
-      document.head.appendChild(scriptElement);
-    }
-
-    const schemaData = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'CollectionPage',
-          '@id': 'https://victoriamaciass.vercel.app/cocina#collection',
-          url: 'https://victoriamaciass.vercel.app/cocina',
-          name: 'Libros de Cocina y Recetas: Recetarios Variados | Victoria Maciass',
-          description:
-            'Descubre 18 libros de cocina y recetas: ensaladas, quinoa, carnes, pollo, paellas, arroces, galletas y cocina saludable. Explora los recetarios de Victoria Maciass.',
-          isPartOf: {
-            '@id': 'https://victoriamaciass.vercel.app/#website',
-          },
-          about: {
-            '@id': 'https://victoriamaciass.vercel.app/#author',
-          },
-        },
-        {
-          '@type': 'BreadcrumbList',
-          '@id': 'https://victoriamaciass.vercel.app/cocina#breadcrumbs',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Inicio',
-              item: 'https://victoriamaciass.vercel.app/',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Cocina y recetas',
-              item: 'https://victoriamaciass.vercel.app/cocina',
-            },
-          ],
-        },
-        {
-          '@type': 'ItemList',
-          '@id': 'https://victoriamaciass.vercel.app/cocina#itemlist',
-          name: 'Todos nuestros libros de cocina y recetas',
-          numberOfItems: 18,
-          itemListElement: COOKING_BOOKS.map((b, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: b.title,
-            url: `https://victoriamaciass.vercel.app/${b.slug}`,
-            image: b.coverUrl,
-          })),
-        },
-      ],
-    };
-
-    scriptElement.textContent = JSON.stringify(schemaData);
-
-    return () => {
-      const el = document.getElementById(schemaScriptId);
-      if (el) {
-        el.remove();
-      }
-    };
-  }, []);
 
   const displayedBooks = selectedFilter === 'todas'
     ? COOKING_BOOKS
@@ -597,6 +472,29 @@ export const CocinaCategoryView: React.FC<CocinaCategoryViewProps> = ({ category
             <p className="text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
               Los recetarios de cocina saludable reúnen propuestas para quienes desean ampliar su repertorio culinario y explorar distintas combinaciones de ingredientes. En esta colección encontrarás libros sobre ensaladas, quinoa, recetas fitness, aderezos y otras preparaciones. Consulta cada título para conocer sus recetas y el enfoque particular de cada publicación.
             </p>
+            <div className="mt-4 pt-3 border-t border-stone-100 flex flex-col sm:flex-row flex-wrap gap-4">
+              <Link
+                to="/recetas-bajar-peso"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Recetas para bajar de peso</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <Link
+                to="/recetas-fitness"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Recetas Fitness</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <Link
+                to="/aderezos"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Aderezos para cocinar</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
           </div>
 
           {/* Bloque 3: Ensaladas */}
@@ -749,6 +647,43 @@ export const CocinaCategoryView: React.FC<CocinaCategoryViewProps> = ({ category
             <p className="text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
               Explora las tres colecciones de cocina y consulta las fichas individuales para conocer mejor cada libro. Puedes descubrir recetarios de ensaladas, quinoa, carnes, pollo, paellas, arroces, galletas y otras preparaciones. Elige la temática que más te interese y encuentra nuevas ideas para tu cocina.
             </p>
+            <div className="mt-4 pt-3 border-t border-stone-200/80 flex flex-col sm:flex-row flex-wrap gap-4">
+              <Link
+                to="/sabores-irresistibles"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Sabores Irresistibles</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <Link
+                to="/recetas-variadas"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Recetas Variadas Deliciosas</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <Link
+                to="/cocina-deliciosa"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Recetas de Cocina Deliciosa</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <Link
+                to="/cocina-espanol"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Libro de Cocina en Español</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <Link
+                to="/sistema-inmunologico"
+                className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-stone-900 hover:text-[#163a2b] transition-colors group font-sans"
+              >
+                <span>Protege tu sistema inmunológico</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
           </div>
         </section>
 
