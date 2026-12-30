@@ -31,7 +31,7 @@ export const BATCH_1_PART_A: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Un gallinero no es un dormitorio hermético pensado para retener temperatura a toda costa, sino un refugio que debe aportar oxígeno, evacuar dióxido de carbono, reducir polvo y arrastrar el exceso de humedad y olores. Tal como resume la guía de Cooperative Extension (eXtension Poultry), mantener ese intercambio continuo es necesario en cualquier época del año, aunque en verano se sume además la función de evacuar el exceso de calor.',
+        text: 'Un gallinero no es un dormitorio hermético pensado para retener temperatura a toda costa, sino un refugio que debe aportar oxígeno, evacuar dióxido de carbono, reducir polvo y arrastrar el exceso de humedad y olores. Mantener ese intercambio continuo resulta necesario en cualquier época del año, aunque en verano se sume además la función de evacuar el exceso de calor.',
       },
       {
         type: 'paragraph',
@@ -39,7 +39,7 @@ export const BATCH_1_PART_A: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'A su vez, la humedad atrapada termina humedeciendo la cama. Sobre una yacija mojada, la actividad bacteriana transforma con mayor rapidez los compuestos nitrogenados del estiércol en amoniaco. En consecuencia, humedad y mala calidad del aire suelen avanzar juntas: resolver solo una limpieza puntual sin mejorar la renovación de aire hace que el problema reaparezca en pocos días. Las orientaciones de University of Minnesota Extension insisten precisamente en combinar el manejo del estiércol con una ventilación constante durante los meses fríos para proteger a las gallinas del estrés por frío y de la humedad.',
+        text: 'A su vez, la humedad atrapada termina humedeciendo la cama. Sobre una yacija mojada, la actividad bacteriana transforma con mayor rapidez los compuestos nitrogenados del estiércol en amoniaco. En consecuencia, humedad y mala calidad del aire suelen avanzar juntas: resolver solo una limpieza puntual sin mejorar la renovación de aire hace que el problema reaparezca en pocos días. Por ello, durante los meses fríos conviene combinar la gestión regular del estiércol y de la cama seca con una ventilación constante, ya que renovar el aire no sustituye la limpieza y ambas medidas protegen a las aves del frío húmedo.',
       },
       {
         type: 'heading2',
@@ -56,7 +56,7 @@ export const BATCH_1_PART_A: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'De ahí que tanto Penn State Extension como Virginia Cooperative Extension definan el alojamiento avícola adecuado como un espacio seco y libre de corrientes, pero equipado con aberturas practicables y salidas elevadas que permitan ajustar la entrada de aire según el tiempo exterior.',
+        text: 'Un alojamiento avícola adecuado es, ante todo, un espacio seco y libre de corrientes, equipado con aberturas practicables y salidas elevadas que permitan ajustar la entrada de aire según el tiempo exterior.',
       },
       {
         type: 'heading2',
@@ -130,9 +130,9 @@ export const BATCH_1_PART_A: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'También influye la raza y el estado físico de las aves. Como señala University of Minnesota Extension, las razas pesadas y de doble propósito con crestas pequeñas suelen tolerar mejor el frío que las aves ligeras de cresta grande, pero todas dependen de mantenerse secas y bien alimentadas. Si quieres profundizar en el manejo general del recinto, la alimentación y la rutina cotidiana del gallinero, puedes consultar La Guía De Las Gallinas en el catálogo de publicaciones.',
+        text: 'También influye la raza y el estado físico de las aves. Las razas pesadas y de doble propósito con crestas pequeñas suelen tolerar mejor el frío que las aves ligeras de cresta grande, pero todas dependen de mantenerse secas y bien alimentadas. Si quieres profundizar en el manejo general del recinto, la alimentación y la rutina cotidiana del gallinero, puedes consultar La Guía De Las Gallinas en el catálogo de publicaciones.',
         segments: [
-          'También influye la raza y el estado físico de las aves. Como señala University of Minnesota Extension, las razas pesadas y de doble propósito con crestas pequeñas suelen tolerar mejor el frío que las aves ligeras de cresta grande, pero todas dependen de mantenerse secas y bien alimentadas. Si quieres profundizar en el manejo general del recinto, la alimentación y la rutina cotidiana del gallinero, puedes consultar ',
+          'También influye la raza y el estado físico de las aves. Las razas pesadas y de doble propósito con crestas pequeñas suelen tolerar mejor el frío que las aves ligeras de cresta grande, pero todas dependen de mantenerse secas y bien alimentadas. Si quieres profundizar en el manejo general del recinto, la alimentación y la rutina cotidiana del gallinero, puedes consultar ',
           {
             text: 'La Guía De Las Gallinas',
             href: '/gallinas',
@@ -233,7 +233,6 @@ export const BATCH_1_PART_A: BlogArticle[] = [
         text: 'Ventilar bien un gallinero consiste en mantener una salida elevada permanente y una entrada suave protegida del viento directo, apoyadas en una cama seca y un entorno bien drenado. Antes de abrir nuevos huecos o comprar equipos, observa dónde descansan las aves, comprueba por dónde entra la lluvia o el viento dominante y realiza ajustes progresivos de temporada en temporada. Si notas humedad persistente o molestias respiratorias en el lote, prioriza siempre verificar las condiciones con instrumentos adecuados y orientación veterinaria.',
       },
     ],
-    sources: [],
   },
 
   // ── 021 · MENTE Y EMOCIONES (G1) ───────────────────────────────────────────
@@ -284,7 +283,7 @@ export const BATCH_1_PART_A: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'La Organización Mundial de la Salud (OMS) define el estrés como un estado de preocupación o tensión mental provocado por una situación difícil. Se trata de una reacción humana natural que nos empuja a atender exigencias y amenazas de la vida cotidiana; el problema aparece cuando esa presión no es un pico breve, sino una demanda que se prolonga sin márgenes suficientes de recuperación.',
+        text: 'El estrés puede entenderse como un estado de preocupación o tensión mental provocado por una situación difícil. Se trata de una reacción humana natural que nos empuja a atender exigencias y amenazas de la vida cotidiana; el problema aparece cuando esa presión no es un pico breve, sino una demanda que se prolonga sin márgenes suficientes de recuperación.',
       },
       {
         type: 'paragraph',
@@ -297,11 +296,11 @@ export const BATCH_1_PART_A: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Según explica el portal de salud pública MedlinePlus (National Library of Medicine), la ansiedad conlleva un sentimiento de miedo, temor o inquietud que, aunque puede surgir en respuesta al estrés, resulta problemática cuando persiste o resulta desproporcionada. A diferencia del nerviosismo frente a un reto inmediato, la ansiedad suele mirar hacia delante: anticipa posibles problemas difusos y puede mantenerse activa incluso cuando la situación externa ya se ha resuelto o no existe un peligro real en ese momento.',
+        text: 'La ansiedad conlleva un sentimiento de miedo, temor o inquietud que, aunque puede surgir en respuesta al estrés, resulta problemática cuando persiste o resulta desproporcionada. A diferencia del nerviosismo frente a un reto inmediato, la ansiedad suele mirar hacia delante: anticipa posibles problemas difusos y puede mantenerse activa incluso cuando la situación externa ya se ha resuelto o no existe un peligro real en ese momento.',
       },
       {
         type: 'paragraph',
-        text: 'Conviene mantener un matiz esencial: sentir ansiedad ocasionalmente forma parte de la vida humana y no equivale a tener un trastorno. El National Institute of Mental Health (NIMH) distingue esa inquietud pasajera de los trastornos de ansiedad (como el trastorno de ansiedad generalizada, el trastorno de pánico o la ansiedad social), en los que el miedo o la preocupación no remiten, tienden a empeorar con el tiempo y terminan interfiriendo en el trabajo, los estudios, el sueño o las relaciones.',
+        text: 'Conviene mantener un matiz esencial: sentir ansiedad ocasionalmente forma parte de la vida humana y no equivale a tener un trastorno. Esa inquietud pasajera es distinta de los trastornos de ansiedad —como el trastorno de ansiedad generalizada, el trastorno de pánico o la ansiedad social—, en los que el miedo o la preocupación no remiten, tienden a empeorar con el tiempo y terminan interfiriendo en el trabajo, los estudios, el sueño o las relaciones.',
       },
       {
         type: 'heading2',
@@ -392,11 +391,11 @@ export const BATCH_1_PART_A: BlogArticle[] = [
       {
         type: 'heading2',
         id: 'estrategias-de-autocuidado-con-fundamento',
-        text: 'Estrategias generales de autocuidado con respaldo institucional',
+        text: 'Estrategias generales de autocuidado',
       },
       {
         type: 'paragraph',
-        text: 'El autocuidado no sustituye la psicoterapia ni el tratamiento médico cuando estos resultan necesarios, pero constituye una base útil para regular la tensión diaria y apoyar la recuperación. Tanto la guía ilustrada de la OMS Doing What Matters in Times of Stress como las orientaciones de NIMH sobre cuidado de la salud mental destacan prácticas sencillas y repetibles:',
+        text: 'El autocuidado no sustituye la psicoterapia ni el tratamiento médico cuando estos resultan necesarios, pero constituye una base útil para regular la tensión diaria y apoyar la recuperación. En el día a día suelen resultar útiles prácticas sencillas y repetibles:',
       },
       {
         type: 'list',
@@ -462,6 +461,5 @@ export const BATCH_1_PART_A: BlogArticle[] = [
         text: 'Poner palabras precisas a lo que sentimos no busca encerrar a nadie en una categoría rígida, sino facilitar decisiones proporcionadas: descansar y descargar peso cuando predomina el estrés, prepararse y dejar pasar la ola en un nerviosismo puntual o pedir acompañamiento especializado cuando la preocupación se vuelve persistente y recorta la vida diaria. Escuchar la duración y el impacto real del malestar es el punto de partida más sensato.',
       },
     ],
-    sources: [],
   },
 ];

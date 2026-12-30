@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { GlobalNavbar } from '../components/GlobalNavbar';
 import { Footer } from '../components/Footer';
 import { NotFoundPage } from './NotFoundPage';
@@ -13,15 +13,6 @@ import {
 } from '../data/blogData';
 import { getResolvedRelatedArticleLinks } from '../data/blogEditorialRegistry';
 import type { BlogInlineSegment } from '../types/blog';
-
-function isSafeExternalUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 
 function isSafeInternalPath(path: string): boolean {
   return path.startsWith('/') && !path.startsWith('//');
@@ -50,20 +41,6 @@ function renderInlineContent(
         >
           {segment.text}
         </Link>
-      );
-    }
-
-    if (segment.kind === 'external' && isSafeExternalUrl(segment.href)) {
-      return (
-        <a
-          key={key}
-          href={segment.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium text-[#163a2b] hover:text-[#102a1f] underline underline-offset-4 decoration-[#163a2b]/50 hover:decoration-[#163a2b] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b]"
-        >
-          {segment.text}
-        </a>
       );
     }
 
@@ -412,41 +389,7 @@ export const BlogArticlePage: React.FC = () => {
             </section>
           )}
 
-          {/* 13. Fuentes o referencias opcionales */}
-          {article.sources && article.sources.length > 0 && (
-            <section
-              aria-labelledby="fuentes-heading"
-              className="mt-10 pt-8 border-t border-stone-200/80"
-            >
-              <h2
-                id="fuentes-heading"
-                className="font-serif text-xl font-bold text-stone-900 mb-3"
-              >
-                Fuentes y referencias
-              </h2>
-              <ul className="space-y-2 pl-5 list-disc marker:text-stone-400 text-[14.5px] sm:text-[15px] text-stone-600">
-                {article.sources.map((source, idx) => (
-                  <li key={idx} className="pl-1">
-                    {source.url && isSafeExternalUrl(source.url) ? (
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#163a2b] hover:text-[#102a1f] underline underline-offset-4 transition-colors break-words"
-                      >
-                        <span>{source.label}</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span>{source.label}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* 14. Artículos relacionados opcionales (solo reales y publicados) */}
+          {/* 13. Artículos relacionados opcionales (solo reales y publicados) */}
           {relatedArticles.length > 0 && (
             <section
               aria-labelledby="articulos-relacionados-heading"
@@ -480,7 +423,7 @@ export const BlogArticlePage: React.FC = () => {
             </section>
           )}
 
-          {/* 15. Vuelta a la categoría */}
+          {/* 14. Vuelta a la categoría */}
           <div className="mt-12 pt-8 border-t border-stone-200/90">
             <Link
               to={category.route}

@@ -42,7 +42,7 @@ export const BATCH_1_PART_C: BlogArticle[] = [
         type: 'list',
         items: [
           'Separar los productos abiertos de los cerrados: los paquetes empezados deben pasar siempre a la zona prioritaria de consumo o guardarse en recipientes con cierre hermético para protegerlos de humedad e insectos.',
-          'Revisar el estado físico de los envases: siguiendo las pautas de MedlinePlus (Food Safety), descarta cualquier lata abombada, tarros con grietas o tapas flojas y comprueba siempre las fechas indicadas en el envase.',
+          'Revisar el estado físico de los envases: descarta cualquier lata abombada, tarros con grietas o tapas flojas y comprueba siempre las fechas indicadas en el envase.',
           'Detectar duplicados habituales: suelen acumularse paquetes de pasta corta, tomate triturado, arroz o botes de especias comprados «por si acaso».',
           'Retirar ingredientes que no encajan con tu cocina real: si una harina especial lleva meses intacta, planifica una preparación concreta o libérala del espacio frontal.',
         ],
@@ -129,7 +129,7 @@ export const BATCH_1_PART_C: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Cuando la organización pasa del armario a los alimentos perecederos, los restos cocinados o las conservas, rigen los criterios de seguridad alimentaria. El manual Five Keys to Safer Food de la Organización Mundial de la Salud (OMS) resume las claves domésticas esenciales: mantener la limpieza, separar alimentos crudos y cocinados, cocinar completamente, conservar los alimentos a temperaturas seguras y utilizar agua y materias primas seguras.',
+        text: 'Cuando la organización pasa del armario a los alimentos perecederos, los restos cocinados o las conservas, rigen los criterios básicos de seguridad alimentaria doméstica: mantener la limpieza, separar alimentos crudos y cocinados, cocinar completamente, conservar los alimentos a temperaturas seguras y utilizar agua y materias primas seguras.',
       },
       {
         type: 'list',
@@ -137,8 +137,8 @@ export const BATCH_1_PART_C: BlogArticle[] = [
           'Separación en la nevera: colocar carnes y pescados crudos en la parte baja y en recipientes cerrados o sobre bandeja, para impedir que sus jugos caigan sobre verduras, lácteos o comidas ya listas para consumir.',
           'Refrigeración oportuna: guardar los alimentos frescos y los restos cocinados cuanto antes; dividir los guisos calientes en recipientes poco profundos facilita que pierdan temperatura de manera más homogénea.',
           'Conservas comerciales abiertas: una vez abierta una lata, transferir cualquier sobrante a un recipiente limpio con tapa y guardarlo en el refrigerador con fecha, en lugar de dejarlo en la lata abierta.',
-          'Precaución especial con conservas caseras: la Agencia Española de Seguridad Alimentaria y Nutrición (AESAN) advierte del riesgo de botulismo en conservas caseras mal esterilizadas y recuerda un dato decisivo: la presencia de toxinas botulínicas en una conserva no altera el olor, el sabor ni el color del alimento. Por tanto, nunca deben probarse envases sospechosos ni saltarse los tratamientos térmicos y medidas de higiene exigibles.',
-          'Ante la duda, desechar: tanto los organismos sanitarios como las guías de seguridad insisten en que el aspecto o el olor por sí solos no garantizan que una sobra o conserva siga siendo segura.',
+          'Precaución especial con conservas caseras: las conservas caseras mal esterilizadas conllevan riesgo de botulismo y conviene recordar un dato decisivo: la presencia de toxinas botulínicas no altera el olor, el sabor ni el color del alimento. Por tanto, nunca deben probarse envases sospechosos ni saltarse los tratamientos térmicos y medidas de higiene exigibles.',
+          'Ante la duda, desechar: el aspecto o el olor por sí solos no garantizan que una sobra o conserva siga siendo segura.',
         ],
       },
       {
@@ -249,7 +249,6 @@ export const BATCH_1_PART_C: BlogArticle[] = [
         text: 'Organizar la despensa semanal no exige una reforma estética ni decenas de tarros iguales. Basta distinguir las zonas de almacenamiento según necesiten o no refrigeración, colocar a la vista los básicos combinables, rotar lo antiguo hacia delante y revisar cinco minutos cada semana antes de comprar. Cuando la despensa trabaja a tu favor —respaldada siempre por prácticas seguras de higiene y conservación—, improvisar entre semana deja de consumir tiempo y comida.',
       },
     ],
-    sources: [],
   },
 
   // ── 101 · MANOS Y MISTERIO (G1) ────────────────────────────────────────────
@@ -282,7 +281,7 @@ export const BATCH_1_PART_C: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'El efecto túnel ocurre cuando el calor generado por la llama no logra fundir la superficie completa del vaso y excava un canal vertical alrededor de la mecha. Según documenta la guía técnica de CandleScience sobre efecto túnel, conviene diferenciar un ligero anillo temporal —que a veces se reduce en sesiones posteriores cuando la llama desciende un poco dentro del vaso y conserva más calor— de un túnel persistente en el que la pared de cera sigue engrosándose ciclo tras ciclo.',
+        text: 'El efecto túnel ocurre cuando el calor generado por la llama no logra fundir la superficie completa del vaso y excava un canal vertical alrededor de la mecha. Conviene diferenciar un ligero anillo temporal —que a veces se reduce en sesiones posteriores cuando la llama desciende un poco dentro del vaso y conserva más calor— de un túnel persistente en el que la pared de cera sigue engrosándose ciclo tras ciclo.',
       },
       {
         type: 'paragraph',
@@ -308,7 +307,7 @@ export const BATCH_1_PART_C: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'La guía de selección de mechas de CandleScience (Wick Guide) insiste precisamente en tratar cualquier recomendación inicial como un punto de partida orientativo: cuando la mecha queda corta de potencia tras una prueba completa, el ajuste técnico consiste en probar uno o dos calibres superiores dentro de la misma serie, nunca en copiar ciegamente el calibre usado en otra fórmula.',
+        text: 'Por eso cualquier tabla inicial debe tomarse únicamente como punto de partida orientativo: cuando la mecha queda corta de potencia tras una prueba completa, el ajuste habitual consiste en probar uno o dos calibres superiores dentro de la misma serie, nunca en copiar ciegamente el calibre usado en otra fórmula.',
       },
       {
         type: 'heading2',
@@ -360,7 +359,7 @@ export const BATCH_1_PART_C: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'La única forma fiable de evitar el túnel —y a la vez evitar una mecha excesivamente grande que caliente en exceso el recipiente— es ejecutar una prueba de quemado controlada. La guía How To Conduct a Basic Burn Test de CandleScience recomienda preparar una vela terminada y curada, utilizar regla y tijeras, realizar sesiones vigiladas y documentar cada ciclo con notas y fotografías. El objetivo no es solo ver si desaparece el túnel en la primera hora, sino comprobar el comportamiento en distintas alturas del vaso (al inicio, a mitad y al final).',
+        text: 'La única forma fiable de evitar el túnel —y a la vez descartar una mecha excesivamente grande que caliente en exceso el recipiente— es ejecutar una prueba de quemado controlada. Conviene preparar una vela terminada y curada, tener a mano regla y tijeras, realizar sesiones vigiladas y documentar cada ciclo con notas y fotografías. El objetivo no es solo ver si desaparece el túnel en la primera hora, sino comprobar el comportamiento en distintas alturas del vaso (al inicio, a mitad y al final).',
       },
       {
         type: 'table',
@@ -449,7 +448,7 @@ export const BATCH_1_PART_C: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'En materia de componentes y normativa de seguridad, la U.S. Consumer Product Safety Commission (CPSC) establece requisitos estrictos para evitar riesgos en velas: por ejemplo, las mechas con núcleo metálico no pueden contener plomo por encima del 0,06 % en peso (norma 16 CFR § 1500.17(a)(13)). Por eso conviene adquirir mechas, ceras y recipientes específicamente diseñados para velas a proveedores técnicos que faciliten sus fichas y recomendaciones de uso.',
+        text: 'En materia de componentes y seguridad, conviene evitar mechas con núcleo metálico de procedencia dudosa o que contengan plomo —cuyo uso está estrictamente restringido en fabricación de velas— y adquirir mechas, ceras y recipientes específicamente diseñados para velas a proveedores que faciliten sus fichas y recomendaciones de uso.',
       },
       {
         type: 'paragraph',
@@ -474,6 +473,5 @@ export const BATCH_1_PART_C: BlogArticle[] = [
         text: 'Un quemado parejo rara vez es cuestión de suerte: nace de emparejar con pruebas reales el diámetro del vaso, la cera, los aditivos y el calibre de la mecha, y de cuidar el primer encendido en un lugar tranquilo y sin corrientes. Documentar una sola unidad antes de producir un lote entero ahorra material, evita el efecto túnel desde el principio y mantiene cada vela dentro de márgenes seguros de combustión.',
       },
     ],
-    sources: [],
   },
 ];

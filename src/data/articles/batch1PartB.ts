@@ -35,15 +35,15 @@ export const BATCH_1_PART_B: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'El mantenimiento a largo plazo responde a un mecanismo distinto. Como explican Benjamin Gardner, Phillippa Lally y Jane Wardle en el British Journal of General Practice (2012), un hábito consolidado no depende de renovar el entusiasmo cada mañana, sino de repetir una conducta simple en el mismo contexto hasta que la propia situación actúa como señal y facilita una respuesta cada vez más automática.',
+        text: 'El mantenimiento a largo plazo responde a un mecanismo distinto. Un hábito consolidado no depende de renovar el entusiasmo cada mañana, sino de repetir una conducta simple en el mismo contexto hasta que la propia situación actúa como señal y facilita una respuesta cada vez más automática.',
       },
       {
         type: 'paragraph',
-        text: 'Esta distinción ayuda también a desmontar una idea muy extendida: no es cierto que un hábito se forme en 21 días. Esa cifra se repite en libros de divulgación y redes sociales, pero carece de respaldo como regla general. En el estudio empírico de referencia publicado por Lally, van Jaarsveld, Potts y Wardle en el European Journal of Social Psychology (2009/2010), 96 participantes eligieron una conducta saludable cotidiana para repetir en un contexto fijo. El modelo estimó una mediana de 66 días para alcanzar la meseta de automaticidad, pero el intervalo entre personas y conductas osciló entre 18 y 254 días. Además, la complejidad importa: beber agua tras una comida se automatiza antes que incorporar una sesión prolongada de ejercicio.',
+        text: 'Esta distinción ayuda también a desmontar una idea muy extendida: no es cierto que un hábito se forme en 21 días. Esa cifra se repite en libros de divulgación y redes sociales, pero no funciona como regla general. El tiempo necesario para consolidar una rutina varía ampliamente según la persona, la constancia y la complejidad de la acción: en conductas sencillas y repetidas en un contexto fijo suele hablarse de unas nueve o diez semanas como referencia aproximada, aunque puede oscilar desde pocas semanas hasta varios meses. Beber agua tras una comida se automatiza mucho antes que incorporar una sesión prolongada de ejercicio.',
       },
       {
         type: 'paragraph',
-        text: 'Años después, en una revisión conceptual publicada en Health Psychology Review (Gardner y Lally, 2022), los propios investigadores subrayaron que conviene distinguir entre la formación del impulso habitual (la señal dispara la intención) y la ejecución sostenida de comportamientos complejos, que siguen necesitando apoyo consciente y un entorno favorable.',
+        text: 'Además, conviene distinguir entre la formación del impulso habitual —el momento en que una señal cotidiana dispara la intención— y la ejecución sostenida de comportamientos complejos, que siguen necesitando apoyo consciente y un entorno favorable.',
       },
       {
         type: 'heading2',
@@ -82,7 +82,7 @@ export const BATCH_1_PART_B: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'A esa desproporción se suma el pensamiento dicotómico: «si no hago los 45 minutos completos, no cuenta». Ese criterio rígido convierte un contratiempo puntual en un abandono de varios días o semanas. Lo curioso es que el estudio de Lally et al. (European Journal of Social Psychology) observó que saltarse una única oportunidad no alteró de forma significativa la trayectoria general de automatización; el problema surge cuando la interrupción se prolonga o cuando interpretamos el fallo como una prueba de incapacidad.',
+        text: 'A esa desproporción se suma el pensamiento dicotómico: «si no hago los 45 minutos completos, no cuenta». Ese criterio rígido convierte un contratiempo puntual en un abandono de varios días o semanas. Saltarse una única oportunidad no invalida el proceso de aprendizaje ni borra lo construido; el verdadero problema surge cuando la interrupción se prolonga o cuando interpretamos un fallo aislado como una prueba de incapacidad.',
       },
       {
         type: 'heading2',
@@ -155,7 +155,7 @@ export const BATCH_1_PART_B: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Además de recortar la dosis en días difíciles, conviene precisar cuándo y dónde se realizará el hábito. En psicología social, Peter Gollwitzer definió las «intenciones de implementación» en su revisión en American Psychologist (1999): planes sencillos con estructura «si ocurre la situación X, entonces haré la conducta Y». Formular esa conexión explícita delega parte del recuerdo a una señal del entorno en lugar de depender únicamente de la memoria o la fuerza de voluntad.',
+        text: 'Además de recortar la dosis en días difíciles, conviene precisar cuándo y dónde se realizará el hábito. Los planes sencillos con estructura «si ocurre la situación X, entonces haré la conducta Y» —conocidos como intenciones de implementación— resultan muy prácticos para lograrlo. Formular esa conexión explícita delega parte del recuerdo a una señal del entorno en lugar de depender únicamente de la memoria o la fuerza de voluntad.',
       },
       {
         type: 'heading3',
@@ -239,7 +239,6 @@ export const BATCH_1_PART_B: BlogArticle[] = [
         text: 'Cuando un hábito pierde impulso pasadas las primeras semanas, no estás fallando frente a una supuesta regla de 21 días: estás entrando en la fase real en la que el diseño importa más que el entusiasmo. Ajustar la versión mínima viable, anclarla a una señal estable, tolerar las interrupciones aisladas y medir el progreso en bloques flexibles permite sostener cambios duraderos sin depender de picos de motivación.',
       },
     ],
-    sources: [],
   },
 
   // ── 061 · CUERPO Y SALUD (G1) ──────────────────────────────────────────────
@@ -277,11 +276,11 @@ export const BATCH_1_PART_B: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Al estar sentado durante horas en una posición fija, las articulaciones de la cadera, la rodilla y el tobillo apenas cambian de ángulo y los músculos de las pantorrillas permanecen prácticamente inactivos. En condiciones normales, la contracción rítmica de esos músculos al caminar ayuda a impulsar la sangre de vuelta desde las piernas hacia el corazón. Cuando falta movimiento durante largos periodos, la sangre tiende a acumularse más por efecto de la gravedad, tal como describe MedlinePlus (National Library of Medicine) en sus orientaciones generales sobre cuidado venoso, lo que puede asociarse a sensación de fatiga o ligera hinchazón al final del día.',
+        text: 'Al estar sentado durante horas en una posición fija, las articulaciones de la cadera, la rodilla y el tobillo apenas cambian de ángulo y los músculos de las pantorrillas permanecen prácticamente inactivos. En condiciones normales, la contracción rítmica de esos músculos al caminar ayuda a impulsar la sangre de vuelta desde las piernas hacia el corazón. Cuando falta movimiento durante largos periodos, la sangre tiende a acumularse más por efecto de la gravedad, lo que puede asociarse a sensación de fatiga o ligera hinchazón al final del día.',
       },
       {
         type: 'paragraph',
-        text: 'No obstante, las autoridades en salud laboral ponen el acento en la falta de variación postural más que en el hecho aislado de sentarse. La Agencia Europea para la Seguridad y la Salud en el Trabajo (EU-OSHA) advierte que ni permanecer sentado sin interrupciones ni pasar de golpe a estar de pie de manera estática durante horas resulta ideal: la clave protectora para el confort musculoesquelético y el bienestar general está en cambiar de postura con regularidad.',
+        text: 'No obstante, el problema principal suele ser la falta de variación postural más que el hecho aislado de sentarse. Ni permanecer sentado sin interrupciones ni pasar de golpe a estar de pie de manera estática durante horas resulta ideal: la clave para el confort musculoesquelético y el bienestar general está en cambiar de postura con regularidad.',
       },
       {
         type: 'heading2',
@@ -294,9 +293,9 @@ export const BATCH_1_PART_B: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'La pauta práctica que proponen numerosos marcos ergonómicos es evitar tramos prolongados sin cambiar de posición —poniéndose de pie o dando unos pasos cada cierto tiempo, con referencias habituales cercanas a los 30 minutos—. Si cuesta incorporar esa cadencia sin abandonar una tarea exigente, resulta útil aplicar la lógica de ',
+        text: 'Una pauta práctica y sencilla consiste en evitar tramos prolongados sin cambiar de posición —poniéndose de pie o dando unos pasos cada cierto tiempo, aproximadamente cada 30 minutos—. Si cuesta incorporar esa cadencia sin abandonar una tarea exigente, resulta útil aplicar la lógica de ',
         segments: [
-          'La pauta práctica que proponen numerosos marcos ergonómicos es evitar tramos prolongados sin cambiar de posición —poniéndose de pie o dando unos pasos cada cierto tiempo, con referencias habituales cercanas a los 30 minutos—. Si cuesta incorporar esa cadencia sin abandonar una tarea exigente, resulta útil aplicar la lógica de ',
+          'Una pauta práctica y sencilla consiste en evitar tramos prolongados sin cambiar de posición —poniéndose de pie o dando unos pasos cada cierto tiempo, aproximadamente cada 30 minutos—. Si cuesta incorporar esa cadencia sin abandonar una tarea exigente, resulta útil aplicar la lógica de ',
           {
             text: 'rediseñar una versión mínima diaria del hábito',
             href: '/blog/crecimiento/abandonar-habito-tercera-semana',
@@ -356,7 +355,7 @@ export const BATCH_1_PART_B: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Las pausas funcionan mejor cuando la silla y la mesa no generan presión innecesaria durante el tiempo que pasas sentado. De acuerdo con las recomendaciones ergonómicas del Canadian Centre for Occupational Health and Safety (CCOHS), conviene revisar tres puntos sencillos del puesto:',
+        text: 'Las pausas funcionan mejor cuando la silla y la mesa no generan presión innecesaria durante el tiempo que pasas sentado. Por eso conviene revisar algunos puntos sencillos del puesto:',
       },
       {
         type: 'list',
@@ -419,7 +418,7 @@ export const BATCH_1_PART_B: BlogArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Tal como indica el servicio público de salud británico NHS (National Health Service), las varices son frecuentes y en muchos casos no revisten gravedad, pero conviene pedir cita con el médico si ocasionan dolor, molestias repetidas o cambios en la piel. En concreto, es recomendable consultar ante cualquiera de estas situaciones:',
+        text: 'Las varices son frecuentes y en muchos casos no revisten gravedad, pero conviene pedir cita con el médico si ocasionan dolor, molestias repetidas o cambios en la piel. En concreto, es recomendable consultar ante cualquiera de estas situaciones:',
       },
       {
         type: 'list',
@@ -453,6 +452,5 @@ export const BATCH_1_PART_B: BlogArticle[] = [
         text: 'No hacen falta equipos sofisticados ni rutinas largas para reducir la rigidez de pasar muchas horas frente a una pantalla: revisar el apoyo de los pies y la altura del asiento, alternar la postura con pequeños cortes de uno o dos minutos y utilizar movimientos suaves cuando no puedas levantarte ya mejora el confort cotidiano. Y siempre que las molestias se repitan o aparezcan señales de cambio en las piernas, la decisión más prudente es acudir a valoración médica.',
       },
     ],
-    sources: [],
   },
 ];
