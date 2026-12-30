@@ -134,10 +134,22 @@ function getCategorySchema(cat: CategoryInfo, books: Book[]): object {
   };
 }
 
+function truncateNaturally(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  const slice = text.slice(0, maxLength);
+  const lastSentenceEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+  if (lastSentenceEnd >= Math.floor(maxLength * 0.5)) {
+    return slice.slice(0, lastSentenceEnd + 1).trim();
+  }
+  const lastSpace = slice.lastIndexOf(' ');
+  const trimmed = (lastSpace > 0 ? slice.slice(0, lastSpace) : slice).replace(/[,;:\-–—]+$/, '').trim();
+  return trimmed ? `${trimmed}…` : slice;
+}
+
 /**
  * Genera el Schema.org JSON-LD para un libro individual
  */
-function getBookSchema(book: Book): object {
+function getBookSchema(book: Book, preferredDescription?: string): object {
   const coverUrl = getBookCover(book.slug, book.coverImage || book.portada);
   const rawDescription =
     (book.fullDescription && book.fullDescription.length > 0)
@@ -153,7 +165,11 @@ function getBookSchema(book: Book): object {
     .replace(/\s+/g, ' ')
     .trim();
 
-  const shortDesc = cleanRawDescription.slice(0, 200) || `Guía práctica de ${book.title} por Victoria Maciass.`;
+  const shortDesc =
+    (preferredDescription && preferredDescription.trim()) ||
+    (book.synopsis && book.synopsis.trim()) ||
+    truncateNaturally(cleanRawDescription, 200) ||
+    `Guía práctica de ${book.title} por Victoria Maciass.`;
 
   const cat = CATEGORIES_LIST.find(c => c.categoryId === book.category || c.slug === book.category);
   const catTitle = cat ? cat.title : (book.categoryLabel || 'Catálogo');
@@ -259,7 +275,7 @@ function getLegalSchema(doc: LegalDocumentData): object {
  * Obtiene los metadatos SEO unificados para cualquier ruta de la aplicación.
  * Esta es la ÚNICA FUENTE DE VERDAD para el prerenderizado y la navegación en React.
  */
-export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
+function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
 
   // 1. HOME
@@ -1051,6 +1067,17 @@ export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
   }
 
   return undefined;
+}
+
+export function getSeoForRoute(pathname: string): RouteSeoData | undefined {
+  const seo = getSeoForRouteInternal(pathname);
+  if (!seo || seo.ogType !== 'book') return seo;
+  const graph = (seo.schemaJsonLd as { '@graph'?: Array<Record<string, unknown>> })['@graph'];
+  const bookNode = graph?.find((n) => n['@type'] === 'Book');
+  if (bookNode && seo.description && seo.description.trim()) {
+    bookNode.description = seo.description.trim();
+  }
+  return seo;
 }
 
 /**
