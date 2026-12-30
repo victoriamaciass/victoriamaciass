@@ -693,8 +693,8 @@ export const BOOKS_DATA: Book[] = [
     title: 'Cómo Controlar La Ansiedad',
     subtitle: 'Relaciones, propósito y bienestar emocional después de la ansiedad',
     author: 'Victoria Maciass',
-    category: 'salud-cuerpo',
-    categoryLabel: 'Cuerpo y salud',
+    category: 'salud-mental',
+    categoryLabel: 'Mente y emociones',
     serie: '',
     synopsis: 'Aprende a reconstruir tus relaciones después de la ansiedad, comunicar lo que sientes, establecer límites sanos, recuperar la confianza y encontrar un nuevo propósito.',
     fullDescription: [
@@ -784,7 +784,7 @@ export const BOOKS_DATA: Book[] = [
     },
     titulo: 'Cómo Controlar La Ansiedad',
     subtitulo: 'Relaciones, propósito y bienestar emocional después de la ansiedad',
-    categoria: 'salud-cuerpo',
+    categoria: 'salud-mental',
     portada: 'https://ik.imagekit.io/hr20qlpupi/victoria/5-ansiedad3-libro.jpg',
     descripcion: [
       '## Cómo Controlar La Ansiedad: reconstruir tus relaciones, recuperar la confianza y encontrar un nuevo propósito',

@@ -267,17 +267,24 @@ export const BookDetailPage: React.FC = () => {
     });
   };
 
-  // Libros relacionados de la misma categoría (3 tarjetas placeholder)
-  const relatedBooks = BOOKS_DATA
-    .filter((b) => b.slug !== book.slug && (b.category === book.category || b.categoria === book.category))
-    .slice(0, 3);
+  // Libros relacionados de la misma categoría (selección circular determinista, máx. 3)
+  const sameCategoryBooks = BOOKS_DATA.filter(
+    (b) => b.category === book.category || b.categoria === book.category
+  );
+  const currentBookIndex = sameCategoryBooks.findIndex((b) => b.slug === book.slug);
+  const otherCategoryBooks = sameCategoryBooks.filter((b) => b.slug !== book.slug);
+  const relatedCount = Math.min(3, otherCategoryBooks.length);
+  const finalRelated: Book[] = [];
 
-  const finalRelated = [...relatedBooks];
-  if (finalRelated.length < 3) {
-    const others = BOOKS_DATA.filter(
-      (b) => b.slug !== book.slug && !finalRelated.some((r) => r.slug === b.slug)
-    ).slice(0, 3 - finalRelated.length);
-    finalRelated.push(...others);
+  if (currentBookIndex !== -1 && relatedCount > 0) {
+    for (let offset = 1; offset <= relatedCount; offset++) {
+      const candidate = sameCategoryBooks[(currentBookIndex + offset) % sameCategoryBooks.length];
+      if (candidate.slug !== book.slug) {
+        finalRelated.push(candidate);
+      }
+    }
+  } else {
+    finalRelated.push(...otherCategoryBooks.slice(0, relatedCount));
   }
 
   const coverUrl = getBookCover(book.slug, book.coverImage || book.portada);
