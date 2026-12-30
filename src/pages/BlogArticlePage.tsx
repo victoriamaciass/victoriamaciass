@@ -12,6 +12,7 @@ import {
   getRelatedBlogArticles,
 } from '../data/blogData';
 import { getResolvedRelatedArticleLinks } from '../data/blogEditorialRegistry';
+import type { BlogInlineSegment } from '../types/blog';
 
 function isSafeExternalUrl(url: string): boolean {
   try {
@@ -20,6 +21,54 @@ function isSafeExternalUrl(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+function isSafeInternalPath(path: string): boolean {
+  return path.startsWith('/') && !path.startsWith('//');
+}
+
+function renderInlineContent(
+  content: string | BlogInlineSegment[],
+  keyPrefix: string
+): React.ReactNode {
+  if (typeof content === 'string') {
+    return content;
+  }
+
+  return content.map((segment, idx) => {
+    const key = `${keyPrefix}-seg-${idx}`;
+    if (typeof segment === 'string') {
+      return <React.Fragment key={key}>{segment}</React.Fragment>;
+    }
+
+    if (segment.kind === 'internal' && isSafeInternalPath(segment.href)) {
+      return (
+        <Link
+          key={key}
+          to={segment.href}
+          className="font-medium text-[#163a2b] hover:text-[#102a1f] underline underline-offset-4 decoration-[#163a2b]/50 hover:decoration-[#163a2b] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b]"
+        >
+          {segment.text}
+        </Link>
+      );
+    }
+
+    if (segment.kind === 'external' && isSafeExternalUrl(segment.href)) {
+      return (
+        <a
+          key={key}
+          href={segment.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[#163a2b] hover:text-[#102a1f] underline underline-offset-4 decoration-[#163a2b]/50 hover:decoration-[#163a2b] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b]"
+        >
+          {segment.text}
+        </a>
+      );
+    }
+
+    return <React.Fragment key={key}>{segment.text}</React.Fragment>;
+  });
 }
 
 export const BlogArticlePage: React.FC = () => {
@@ -130,24 +179,34 @@ export const BlogArticlePage: React.FC = () => {
             </div>
           </header>
 
-          {/* 6. Imagen principal opcional */}
+          {/* 6. Introducción completa */}
+          <p className="mt-8 text-[17px] sm:text-[18.5px] text-stone-800 leading-relaxed font-sans">
+            {article.intro}
+          </p>
+
+          {/* 7. Imagen principal opcional (después de la introducción) */}
           {article.coverImage && (
             <figure className="mt-8">
               <div className="rounded-2xl overflow-hidden border border-stone-200/90 bg-stone-100">
                 <img
                   src={article.coverImage.src}
                   alt={article.coverImage.alt}
+                  width={article.coverImage.width}
+                  height={article.coverImage.height}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
-                  className="w-full h-auto object-cover block"
+                  className="w-full h-auto aspect-[16/9] object-cover block"
                 />
               </div>
+              {article.coverImage.caption && (
+                <figcaption className="mt-2.5 text-sm text-stone-600 text-center">
+                  {article.coverImage.caption}
+                </figcaption>
+              )}
             </figure>
           )}
-
-          {/* 7. Introducción */}
-          <p className="mt-8 text-[17px] sm:text-[18.5px] text-stone-800 leading-relaxed font-sans">
-            {article.intro}
-          </p>
 
           {/* 8. Tabla de contenidos opcional */}
           {showToc && (
@@ -176,7 +235,7 @@ export const BlogArticlePage: React.FC = () => {
             </nav>
           )}
 
-          {/* 9-11. Cuerpo con subtítulos H2/H3, párrafos, listas e imágenes opcionales */}
+          {/* 9-11. Cuerpo con subtítulos H2/H3, párrafos con enlaces, listas, tablas, avisos e imágenes */}
           <div className="mt-10 space-y-5 text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
             {article.content.map((block, index) => {
               if (block.type === 'heading2') {
@@ -204,17 +263,89 @@ export const BlogArticlePage: React.FC = () => {
               }
 
               if (block.type === 'list') {
+                const ListTag = block.ordered ? 'ol' : 'ul';
+                const listClass = block.ordered
+                  ? 'space-y-2.5 pl-6 list-decimal marker:font-semibold marker:text-[#163a2b]'
+                  : 'space-y-2.5 pl-5 list-disc marker:text-[#163a2b]';
+
                 return (
-                  <ul
-                    key={index}
-                    className="space-y-2.5 pl-5 list-disc marker:text-[#163a2b]"
-                  >
+                  <ListTag key={index} className={listClass}>
                     {block.items.map((item, itemIdx) => (
                       <li key={itemIdx} className="pl-1">
-                        {item}
+                        {renderInlineContent(item, `list-${index}-${itemIdx}`)}
                       </li>
                     ))}
-                  </ul>
+                  </ListTag>
+                );
+              }
+
+              if (block.type === 'table') {
+                return (
+                  <div
+                    key={index}
+                    className="my-7 overflow-x-auto rounded-2xl border border-stone-200/90 bg-white shadow-2xs"
+                  >
+                    <table className="w-full min-w-[520px] border-collapse text-left text-[14.5px] sm:text-[15px] leading-snug">
+                      {block.caption && (
+                        <caption className="px-4 pt-3.5 pb-2 text-left text-xs font-semibold uppercase tracking-wider text-stone-600">
+                          {block.caption}
+                        </caption>
+                      )}
+                      <thead className="bg-stone-100/90 text-stone-900 border-b border-stone-200/90">
+                        <tr>
+                          {block.headers.map((header, hIdx) => (
+                            <th
+                              key={hIdx}
+                              scope="col"
+                              className="px-4 py-3 font-serif font-bold text-[#163a2b] align-bottom"
+                            >
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-200/80 text-stone-700">
+                        {block.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="align-top odd:bg-white even:bg-stone-50/40">
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={
+                                  cIdx === 0
+                                    ? 'px-4 py-3 font-semibold text-stone-900'
+                                    : 'px-4 py-3'
+                                }
+                              >
+                                {renderInlineContent(cell, `tbl-${index}-${rIdx}-${cIdx}`)}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              }
+
+              if (block.type === 'callout') {
+                return (
+                  <aside
+                    key={index}
+                    aria-label={block.title || 'Aviso informativo'}
+                    className="my-6 rounded-r-xl border-l-4 border-[#163a2b] bg-stone-100/80 px-5 py-4 text-[15px] sm:text-[15.5px] text-stone-800 leading-relaxed"
+                  >
+                    {block.title && (
+                      <p className="font-serif text-base font-bold text-[#163a2b] mb-1.5">
+                        {block.title}
+                      </p>
+                    )}
+                    <p>
+                      {renderInlineContent(
+                        block.segments ?? block.text,
+                        `callout-${index}`
+                      )}
+                    </p>
+                  </aside>
                 );
               }
 
@@ -225,6 +356,10 @@ export const BlogArticlePage: React.FC = () => {
                       <img
                         src={block.src}
                         alt={block.alt}
+                        width={block.width}
+                        height={block.height}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-auto object-cover block"
                       />
@@ -238,7 +373,14 @@ export const BlogArticlePage: React.FC = () => {
                 );
               }
 
-              return <p key={index}>{block.text}</p>;
+              return (
+                <p key={index}>
+                  {renderInlineContent(
+                    block.segments ?? block.text,
+                    `p-${index}`
+                  )}
+                </p>
+              );
             })}
           </div>
 

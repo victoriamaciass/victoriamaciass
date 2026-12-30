@@ -10,6 +10,18 @@ export type BlogArticleStatus = 'planned' | 'draft' | 'published';
 
 export type BlogEditorialGroup = 'G1' | 'G2' | 'G3' | 'G4';
 
+export type BlogInlineSegment =
+  | string
+  | {
+      text: string;
+      href: string;
+      kind: 'internal' | 'external';
+    };
+
+export type BlogListItem = string | BlogInlineSegment[];
+
+export type BlogTableCell = string | BlogInlineSegment[];
+
 export type BlogContentBlock =
   | {
       type: 'heading2';
@@ -24,16 +36,32 @@ export type BlogContentBlock =
   | {
       type: 'paragraph';
       text: string;
+      segments?: BlogInlineSegment[];
     }
   | {
       type: 'list';
-      items: string[];
+      ordered?: boolean;
+      items: BlogListItem[];
+    }
+  | {
+      type: 'table';
+      caption?: string;
+      headers: string[];
+      rows: BlogTableCell[][];
+    }
+  | {
+      type: 'callout';
+      title?: string;
+      text: string;
+      segments?: BlogInlineSegment[];
     }
   | {
       type: 'image';
       src: string;
       alt: string;
       caption?: string;
+      width?: number;
+      height?: number;
     };
 
 export interface BlogRelatedLink {
@@ -76,6 +104,9 @@ export interface BlogArticle {
   coverImage?: {
     src: string;
     alt: string;
+    width?: number;
+    height?: number;
+    caption?: string;
   };
   intro: string;
   content: BlogContentBlock[];

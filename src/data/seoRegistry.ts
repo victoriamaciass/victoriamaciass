@@ -408,7 +408,9 @@ function getBlogArticleSchema(article: BlogArticle, cat: BlogCategoryInfo): obje
     blogPosting.dateModified = article.updatedAt;
   }
   if (article.coverImage?.src) {
-    blogPosting.image = article.coverImage.src;
+    blogPosting.image = article.coverImage.src.startsWith('/')
+      ? `${BASE_URL}${article.coverImage.src}`
+      : article.coverImage.src;
   }
 
   return {
@@ -649,9 +651,11 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
       if (blogCategory && publishedArticle) {
         const articleUrl = `${BASE_URL}${getBlogArticleRoute(publishedArticle)}`;
         const title = publishedArticle.seoTitle || `${publishedArticle.title} | Victoria Maciass`;
-        const image =
-          publishedArticle.coverImage?.src ||
-          'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg';
+        const image = publishedArticle.coverImage?.src
+          ? publishedArticle.coverImage.src.startsWith('/')
+            ? `${BASE_URL}${publishedArticle.coverImage.src}`
+            : publishedArticle.coverImage.src
+          : 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg';
         return {
           title,
           description: publishedArticle.seoDescription,
