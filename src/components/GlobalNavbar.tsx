@@ -27,8 +27,10 @@ export const GlobalNavbar: React.FC = () => {
             className="p-1 sm:p-1.5 hover:bg-stone-200/60 rounded-xl transition-all inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
           >
             <img
-              src="https://ik.imagekit.io/hr20qlpupi/victoria/icono4-victoriamaciass.jpg"
+              src="https://ik.imagekit.io/hr20qlpupi/victoria/icono4-victoriamaciass.jpg?tr=w-72,h-72,q-85,f-auto"
               alt=""
+              width={36}
+              height={36}
               referrerPolicy="no-referrer"
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover block"
             />

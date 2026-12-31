@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getBookBySlug, BOOKS_DATA } from '../data/booksData';
 import { getCategoryByInternalId, getCategoryBySlug } from '../data/categoriesData';
 import { getBookCover } from '../data/bookCovers';
-import { getSeoForRoute } from '../data/seoRegistry';
+import { getBookCoverDimensions } from '../utils/bookCoverDimensions';
 import { GlobalNavbar } from '../components/GlobalNavbar';
 import { NotFoundPage } from './NotFoundPage';
 import { Footer } from '../components/Footer';
@@ -171,38 +171,11 @@ export const BookDetailPage: React.FC = () => {
   // Favoritos (preferencia local del visitante)
   const [isFavorite, setIsFavorite] = useState(false);
 
-  // SEO dinámico y carga de datos
+  // Carga de preferencia de favoritos
   useEffect(() => {
     if (book) {
-      // Cargar favoritos
       const fav = localStorage.getItem(`b2r_fav_${book.slug}`);
       setIsFavorite(fav === 'true');
-
-      // SEO dinámico sincronizado con la fuente central
-      const seo = getSeoForRoute(`/${book.slug}`);
-      document.title = seo ? seo.title : `${book.title} — Victoria Maciass`;
-
-      const rawDescription =
-        (book.fullDescription && book.fullDescription.length > 0)
-          ? book.fullDescription.join(' ')
-          : (book.descripcion && book.descripcion.length > 0)
-            ? book.descripcion.join(' ')
-            : book.synopsis || '';
-
-      const firstWords = seo?.description || rawDescription.slice(0, 155) || `Guía práctica de ${book.title} por Victoria Maciass.`;
-
-      let metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) {
-        metaDesc.setAttribute('content', firstWords);
-      }
-      let ogDesc = document.querySelector('meta[property="og:description"]');
-      if (ogDesc) {
-        ogDesc.setAttribute('content', seo?.ogDescription || firstWords);
-      }
-      let ogTitle = document.querySelector('meta[property="og:title"]');
-      if (ogTitle) {
-        ogTitle.setAttribute('content', seo?.ogTitle || `${book.title} — Victoria Maciass`);
-      }
     }
   }, [book?.slug]);
 
@@ -236,9 +209,6 @@ export const BookDetailPage: React.FC = () => {
     if (book.fullDescription && book.fullDescription.length > 0) {
       return book.fullDescription;
     }
-    if (book.descripcion && book.descripcion.length > 0) {
-      return book.descripcion;
-    }
     if (book.synopsis && book.synopsis.trim()) {
       return [book.synopsis];
     }
@@ -269,7 +239,7 @@ export const BookDetailPage: React.FC = () => {
 
   // Libros relacionados de la misma categoría (selección circular determinista, máx. 3)
   const sameCategoryBooks = BOOKS_DATA.filter(
-    (b) => b.category === book.category || b.categoria === book.category
+    (b) => b.category === book.category
   );
   const currentBookIndex = sameCategoryBooks.findIndex((b) => b.slug === book.slug);
   const otherCategoryBooks = sameCategoryBooks.filter((b) => b.slug !== book.slug);
@@ -287,7 +257,7 @@ export const BookDetailPage: React.FC = () => {
     finalRelated.push(...otherCategoryBooks.slice(0, relatedCount));
   }
 
-  const coverUrl = getBookCover(book.slug, book.coverImage || book.portada);
+  const coverUrl = getBookCover(book.slug, book.coverImage);
 
   const categoryInfo = getCategoryByInternalId(book.category) || getCategoryBySlug(book.category);
   const categoryTitle = categoryInfo ? categoryInfo.title : book.categoryLabel;
@@ -295,10 +265,7 @@ export const BookDetailPage: React.FC = () => {
 
   // Helper para resolver la URL comercial válida y no vacía
   const getPlatformUrl = (key: string): string => {
-    const rawLinks = {
-      ...(book.purchaseLinks || {}),
-      ...(book.enlaces || {}),
-    } as Record<string, string>;
+    const rawLinks = (book.purchaseLinks || {}) as Record<string, string>;
 
     const check = (k: string) => {
       const val = rawLinks[k];
@@ -445,6 +412,11 @@ export const BookDetailPage: React.FC = () => {
                     <img
                       src={coverUrl}
                       alt={book.coverAlt || (book.author ? `Portada del libro ${book.title}, de ${book.author}` : `Portada del libro ${book.title}`)}
+                      width={getBookCoverDimensions(book.slug).width}
+                      height={getBookCoverDimensions(book.slug).height}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-contain block"
                     />
@@ -578,6 +550,9 @@ export const BookDetailPage: React.FC = () => {
                       <img
                         src={LOGO_HEART_FAVORITE}
                         alt="Guardar en favoritos"
+                        width={48}
+                        height={48}
+                        decoding="async"
                         className="w-full h-full object-contain block pointer-events-none"
                       />
                     </button>
@@ -601,6 +576,9 @@ export const BookDetailPage: React.FC = () => {
                       <img
                         src={LOGO_UNIVERSAL_LINK}
                         alt="Copiar enlace universal"
+                        width={48}
+                        height={48}
+                        decoding="async"
                         className="w-full h-full object-contain block pointer-events-none"
                       />
                     </button>
@@ -804,7 +782,7 @@ export const BookDetailPage: React.FC = () => {
         {/* 3 tarjetas de libros relacionados */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {finalRelated.map((relBook) => {
-            const relCoverUrl = getBookCover(relBook.slug, relBook.coverImage || relBook.portada);
+            const relCoverUrl = getBookCover(relBook.slug, relBook.coverImage);
 
             return (
               <div
@@ -826,7 +804,10 @@ export const BookDetailPage: React.FC = () => {
                           <img
                             src={relCoverUrl}
                             alt={relBook.title}
+                            width={getBookCoverDimensions(relBook.slug).width}
+                            height={getBookCoverDimensions(relBook.slug).height}
                             loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-contain block"
                           />

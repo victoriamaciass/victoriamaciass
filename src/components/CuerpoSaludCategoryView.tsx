@@ -5,6 +5,7 @@ import { CategoryInfo, CATEGORIES_LIST } from '../data/categoriesData';
 import { BOOKS_DATA } from '../data/booksData';
 import { GlobalNavbar } from './GlobalNavbar';
 import { Footer } from './Footer';
+import { getBookCoverDimensions } from '../utils/bookCoverDimensions';
 
 interface CuerpoSaludCategoryViewProps {
   categoryInfo: CategoryInfo;
@@ -274,9 +275,12 @@ export const CuerpoSaludCategoryView: React.FC<CuerpoSaludCategoryViewProps> = (
                         <img
                           src={book.coverUrl}
                           alt={book.altText}
+                          width={getBookCoverDimensions(book.slug).width}
+                          height={getBookCoverDimensions(book.slug).height}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-contain block"
                           loading="lazy"
+                          decoding="async"
                         />
                       </div>
                     </Link>

@@ -55,7 +55,6 @@ function getHomeSchema(): object {
         '@id': `${BASE_URL}/#author`,
         name: 'Victoria Maciass',
         url: `${BASE_URL}/`,
-        jobTitle: 'Autora y escritora',
         image: 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg',
       },
       {
@@ -135,48 +134,21 @@ function getCategorySchema(cat: CategoryInfo, books: Book[]): object {
           position: idx + 1,
           name: b.title,
           url: `${BASE_URL}/${b.slug}`,
-          image: getBookCover(b.slug, b.coverImage || b.portada),
+          image: getBookCover(b.slug, b.coverImage),
         })),
       },
     ],
   };
 }
 
-function truncateNaturally(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  const slice = text.slice(0, maxLength);
-  const lastSentenceEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
-  if (lastSentenceEnd >= Math.floor(maxLength * 0.5)) {
-    return slice.slice(0, lastSentenceEnd + 1).trim();
-  }
-  const lastSpace = slice.lastIndexOf(' ');
-  const trimmed = (lastSpace > 0 ? slice.slice(0, lastSpace) : slice).replace(/[,;:\-–—]+$/, '').trim();
-  return trimmed ? `${trimmed}…` : slice;
-}
-
 /**
  * Genera el Schema.org JSON-LD para un libro individual
  */
 function getBookSchema(book: Book, preferredDescription?: string): object {
-  const coverUrl = getBookCover(book.slug, book.coverImage || book.portada);
-  const rawDescription =
-    (book.fullDescription && book.fullDescription.length > 0)
-      ? book.fullDescription.join(' ')
-      : (book.descripcion && book.descripcion.length > 0)
-        ? book.descripcion.join(' ')
-        : book.synopsis || '';
-
-  const cleanRawDescription = rawDescription
-    .replace(/#{2,3}\s*/g, '')
-    .replace(/\*\*/g, '')
-    .replace(/\*/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
+  const coverUrl = getBookCover(book.slug, book.coverImage);
   const shortDesc =
     (preferredDescription && preferredDescription.trim()) ||
     (book.synopsis && book.synopsis.trim()) ||
-    truncateNaturally(cleanRawDescription, 200) ||
     `Guía práctica de ${book.title} por Victoria Maciass.`;
 
   const cat = CATEGORIES_LIST.find(c => c.categoryId === book.category || c.slug === book.category);
@@ -464,8 +436,8 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
       title: 'Libros y Guías Prácticas | Victoria Maciass',
       description: `Descubre ${BOOKS_DATA.length} libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.`,
       canonical: `${BASE_URL}/`,
-      ogTitle: 'Victoria Maciass | Libros y Guías Prácticas',
-      ogDescription: 'Explora un catálogo de libros y guías prácticas sobre cocina, mascotas, salud, bienestar, crecimiento personal y creatividad.',
+      ogTitle: 'Libros y Guías Prácticas | Victoria Maciass',
+      ogDescription: `Descubre ${BOOKS_DATA.length} libros y guías prácticas sobre mascotas, cocina, salud, bienestar, crecimiento personal y creatividad. Explora la biblioteca de Victoria Maciass.`,
       ogImage: 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg',
       ogUrl: `${BASE_URL}/`,
       ogType: 'website',
@@ -476,7 +448,7 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
 
   // 2. CATEGORÍA: MASCOTAS
   if (cleanPath === '/mascotas') {
-    const books = BOOKS_DATA.filter(b => b.category === 'mascotas' || b.categoria === 'mascotas');
+    const books = BOOKS_DATA.filter(b => b.category === 'mascotas');
     const cat = CATEGORIES_LIST.find(c => c.slug === 'mascotas')!;
     return {
       title: 'Libros sobre Mascotas: Perros, Gatos y Gallinas | Victoria Maciass',
@@ -495,7 +467,7 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
 
   // 3. CATEGORÍA: MENTE Y EMOCIONES
   if (cleanPath === '/mente-emociones') {
-    const books = BOOKS_DATA.filter(b => b.category === 'salud-mental' || b.categoria === 'salud-mental');
+    const books = BOOKS_DATA.filter(b => b.category === 'salud-mental');
     const cat = CATEGORIES_LIST.find(c => c.slug === 'mente-emociones')!;
     return {
       title: 'Libros de Salud Mental, Emociones y Bienestar | Victoria Maciass',
@@ -513,7 +485,7 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
 
   // 4. CATEGORÍA: CRECIMIENTO PERSONAL
   if (cleanPath === '/crecimiento-personal') {
-    const books = BOOKS_DATA.filter(b => b.category === 'desarrollo-personal' || b.categoria === 'desarrollo-personal');
+    const books = BOOKS_DATA.filter(b => b.category === 'desarrollo-personal');
     const cat = CATEGORIES_LIST.find(c => c.slug === 'crecimiento-personal')!;
     return {
       title: 'Libros de Crecimiento Personal y Desarrollo Personal | Victoria Maciass',
@@ -531,7 +503,7 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
 
   // 5. CATEGORÍA: CUERPO Y SALUD
   if (cleanPath === '/cuerpo-salud') {
-    const books = BOOKS_DATA.filter(b => b.category === 'salud-cuerpo' || b.categoria === 'salud-cuerpo');
+    const books = BOOKS_DATA.filter(b => b.category === 'salud-cuerpo');
     const cat = CATEGORIES_LIST.find(c => c.slug === 'cuerpo-salud')!;
     return {
       title: 'Libros de Salud, Cuidado del Cuerpo y Bienestar Físico | Victoria Maciass',
@@ -549,7 +521,7 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
 
   // 6. CATEGORÍA: COCINA Y RECETAS
   if (cleanPath === '/cocina') {
-    const books = BOOKS_DATA.filter(b => b.category === 'cocina-recetas' || b.categoria === 'cocina-recetas');
+    const books = BOOKS_DATA.filter(b => b.category === 'cocina-recetas');
     const cat = CATEGORIES_LIST.find(c => c.slug === 'cocina')!;
     return {
       title: 'Libros de Cocina y Recetas: Recetarios Variados | Victoria Maciass',
@@ -567,7 +539,7 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
 
   // 7. CATEGORÍA: MANOS Y MISTERIO
   if (cleanPath === '/manos-misterio') {
-    const books = BOOKS_DATA.filter(b => b.category === 'manualidades-esoterismo' || b.categoria === 'manualidades-esoterismo');
+    const books = BOOKS_DATA.filter(b => b.category === 'manualidades-esoterismo');
     const cat = CATEGORIES_LIST.find(c => c.slug === 'manos-misterio')!;
     return {
       title: 'Libros de Manualidades, Costura y Artesanía | Victoria Maciass',
@@ -680,15 +652,10 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
   const bookSlug = cleanPath.replace(/^\//, '');
   const book = BOOKS_DATA.find(b => b.slug.toLowerCase() === bookSlug.toLowerCase());
   if (book) {
-    const coverUrl = getBookCover(book.slug, book.coverImage || book.portada);
-    const rawDescription =
-      (book.fullDescription && book.fullDescription.length > 0)
-        ? book.fullDescription.join(' ')
-        : (book.descripcion && book.descripcion.length > 0)
-          ? book.descripcion.join(' ')
-          : book.synopsis || '';
-
-    const firstWords = rawDescription.slice(0, 155) || `Guía práctica de ${book.title} por Victoria Maciass.`;
+    const coverUrl = getBookCover(book.slug, book.coverImage);
+    const firstWords =
+      (book.synopsis && book.synopsis.trim()) ||
+      `Guía práctica de ${book.title} por Victoria Maciass.`;
 
     if (book.slug === 'gallinas') {
       return {

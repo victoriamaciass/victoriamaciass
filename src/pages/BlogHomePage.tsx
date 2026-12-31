@@ -132,6 +132,10 @@ export const BlogHomePage: React.FC = () => {
                           <img
                             src={article.coverImage.src}
                             alt={article.coverImage.alt}
+                            width={article.coverImage.width}
+                            height={article.coverImage.height}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full aspect-[16/9] object-cover block"
                           />

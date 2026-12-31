@@ -997,7 +997,7 @@ function buildSearchIndex(): SearchIndexedBook[] {
 
     const catInfo = getCategoryByInternalId(book.category);
     const displayCategory = catInfo ? catInfo.title : book.categoryLabel;
-    const coverUrl = getBookCover(book.slug, book.coverImage || book.portada);
+    const coverUrl = getBookCover(book.slug, book.coverImage);
     const briefDescription = (book.synopsis || book.subtitle || '').trim();
 
     const meta = BOOK_SEARCH_METADATA[book.slug];
@@ -1020,7 +1020,7 @@ function buildSearchIndex(): SearchIndexedBook[] {
 
     const fullDescParts = [
       book.synopsis || '',
-      ...(book.fullDescription || book.descripcion || []).map(stripMarkdown),
+      ...(book.fullDescription || []).map(stripMarkdown),
     ]
       .filter(Boolean)
       .join(' ');

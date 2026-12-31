@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { CategoryInfo, CATEGORIES_LIST } from '../data/categoriesData';
 import { GlobalNavbar } from './GlobalNavbar';
 import { Footer } from './Footer';
+import { getBookCoverDimensions } from '../utils/bookCoverDimensions';
 
 interface MenteEmocionesCategoryViewProps {
   categoryInfo: CategoryInfo;
@@ -192,9 +193,12 @@ export const MenteEmocionesCategoryView: React.FC<MenteEmocionesCategoryViewProp
                         <img
                           src={book.coverUrl}
                           alt={book.altText}
+                          width={getBookCoverDimensions(book.slug).width}
+                          height={getBookCoverDimensions(book.slug).height}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-contain block"
                           loading="lazy"
+                          decoding="async"
                         />
                       </div>
                     </Link>

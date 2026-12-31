@@ -66,11 +66,4 @@ export interface Book {
   otherPlatforms?: BookOtherPlatform[];
   rating?: number;
   reviewsCount?: number;
-  // Campos en español para compatibilidad
-  titulo?: string;
-  subtitulo?: string;
-  categoria?: CategoryId;
-  descripcion?: string[];
-  portada?: string;
-  enlaces?: BookPurchaseLinks;
 }

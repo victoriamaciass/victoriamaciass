@@ -5,6 +5,7 @@ import { Footer } from '../components/Footer';
 import { BOOKS_DATA } from '../data/booksData';
 import { getCategoryBySlug, CATEGORIES_LIST, CategoryInfo } from '../data/categoriesData';
 import { getBookCover } from '../data/bookCovers';
+import { getBookCoverDimensions } from '../utils/bookCoverDimensions';
 import { Book } from '../types/book';
 import { ArrowRight, ChevronRight, BookOpen, Utensils, Salad, ChefHat, Sparkles } from 'lucide-react';
 import { MascotasCategoryView } from '../components/MascotasCategoryView';
@@ -30,7 +31,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ categorySlug: propSl
 
   // Obtener libros de esta categoría
   const categoryBooks: Book[] = categoryInfo
-    ? BOOKS_DATA.filter((b) => b.category === categoryInfo.categoryId || b.categoria === categoryInfo.categoryId)
+    ? BOOKS_DATA.filter((b) => b.category === categoryInfo.categoryId)
     : [];
 
   // Filtrado de libros si es cocina
@@ -178,7 +179,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ categorySlug: propSl
         <section>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {displayedBooks.map((book) => {
-              const coverUrl = getBookCover(book.slug, book.coverImage || book.portada);
+              const coverUrl = getBookCover(book.slug, book.coverImage);
 
               return (
                 <article
@@ -203,6 +204,10 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ categorySlug: propSl
                             <img
                               src={coverUrl}
                               alt={book.title}
+                              width={getBookCoverDimensions(book.slug).width}
+                              height={getBookCoverDimensions(book.slug).height}
+                              loading="lazy"
+                              decoding="async"
                               referrerPolicy="no-referrer"
                               className="w-full h-full object-contain block"
                             />

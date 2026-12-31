@@ -96,7 +96,7 @@ export const BlogCategoryPage: React.FC<BlogCategoryPageProps> = ({
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {featuredArticles.map((article) => {
+                {featuredArticles.map((article, idx) => {
                   const articleRoute = getBlogArticleRoute(article);
                   return (
                     <article
@@ -108,6 +108,10 @@ export const BlogCategoryPage: React.FC<BlogCategoryPageProps> = ({
                           <img
                             src={article.coverImage.src}
                             alt={article.coverImage.alt}
+                            width={article.coverImage.width}
+                            height={article.coverImage.height}
+                            loading={idx === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full aspect-[16/9] object-cover block"
                           />
@@ -172,7 +176,7 @@ export const BlogCategoryPage: React.FC<BlogCategoryPageProps> = ({
               </div>
             ) : regularArticles.length > 0 ? (
               <div className="space-y-5">
-                {regularArticles.map((article) => {
+                {regularArticles.map((article, idx) => {
                   const articleRoute = getBlogArticleRoute(article);
                   return (
                     <article
@@ -188,6 +192,10 @@ export const BlogCategoryPage: React.FC<BlogCategoryPageProps> = ({
                             <img
                               src={article.coverImage.src}
                               alt={article.coverImage.alt}
+                              width={article.coverImage.width}
+                              height={article.coverImage.height}
+                              loading={featuredArticles.length === 0 && idx === 0 ? 'eager' : 'lazy'}
+                              decoding="async"
                               referrerPolicy="no-referrer"
                               className="w-full aspect-[16/10] sm:h-full object-cover block"
                             />

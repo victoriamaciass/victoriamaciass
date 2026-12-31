@@ -56,9 +56,9 @@ export const CatalogSearchSection: React.FC = () => {
       className="py-7 sm:py-9 border-b border-stone-200/80 bg-[#f6f5f0]/75"
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
+        <p className="font-serif text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
           Encuentra tu próximo libro
-        </h2>
+        </p>
         <p className="mt-1.5 text-sm sm:text-[15px] text-stone-700 leading-relaxed font-sans">
           Busca por título, temática o palabra clave y descubre las publicaciones de Victoria Maciass.
         </p>
