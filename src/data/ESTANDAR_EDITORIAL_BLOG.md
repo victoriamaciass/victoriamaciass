@@ -2,13 +2,13 @@
 
 Este documento establece el estándar editorial permanente y obligatorio para planificar, investigar, redactar, revisar y aprobar los **120 artículos** del blog de Victoria Maciass (`https://victoriamaciass.vercel.app/`).
 
-Su propósito es garantizar que cada publicación sea una **guía editorial auténtica, profunda, original, verificable y útil**, capaz de resolver la necesidad real del lector, en lugar de textos breves limitados a desarrollar cuatro encabezados y acumular listas de consejos genéricos.
+Su propósito es garantizar que cada publicación sea una **guía editorial auténtica, profunda, original, rigurosa, autónoma y útil**, capaz de resolver la necesidad real del lector, en lugar de textos breves limitados a desarrollar cuatro encabezados y acumular listas de consejos genéricos.
 
 ---
 
 ## 1. Alcance, gobernanza y protección del proyecto
 
-Este estándar aplica a todo trabajo editorial futuro sobre los 120 artículos distribuidos en las seis categorías oficiales del blog:
+Este estándar aplica de forma **permanente, prioritaria y obligatoria** a los **120 artículos** distribuidos en las seis categorías oficiales del blog (incluidos los seis artículos ya publicados —que deben mantenerse libres de fuentes y atribuciones visibles— y todos los artículos pendientes o de futuras tandas desde su primera redacción, sin necesidad de recibir nuevas instrucciones). Cualquier indicación anterior que recomiende o exija mostrar fuentes, referencias o enlaces externos visibles queda sustituida por este documento.
 
 | Categoría | Ruta | Registros editoriales |
 | --- | --- | ---: |
@@ -32,8 +32,8 @@ Este estándar aplica a todo trabajo editorial futuro sobre los 120 artículos d
 - El diseño visual, la navegación, la cabecera y el pie de página existentes.
 - Prohibición de introducir CMS, bases de datos, servicios externos, APIs o dependencias innecesarias para gestionar el blog.
 
-### Nota técnica de referencia para futuras fases
-Actualmente, los bloques de contenido de `BlogContentBlock` (`src/types/blog.ts`) y el renderizado en `src/pages/BlogArticlePage.tsx` admiten `heading2`, `heading3`, `paragraph` (texto plano), `list` (`string[]`) e `image`, mientras que los enlaces internos y fuentes se muestran en bloques dedicados (`relatedLinks` y `sources`). Cuando una fase posterior requiera **enlaces contextuales insertados dentro de párrafos o listas** o **tablas comparativas estructuradas**, deberá ampliarse de forma segura y mínima el tipado y el renderizado de `BlogArticlePage.tsx` —sin usar HTML sin sanear ni inyección insegura— antes de redactar o actualizar los artículos correspondientes.
+### Estado técnico vigente de los artículos
+Los bloques de contenido de `BlogContentBlock` (`src/types/blog.ts`) y el renderizado en `src/pages/BlogArticlePage.tsx` admiten `heading2`, `heading3`, `paragraph` (texto plano o `segments` con **enlaces exclusivamente internos**), `list` (ordenada o no ordenada), `table`, `callout` e `image`. La imagen principal (`coverImage`) se renderiza después del párrafo introductorio completo (`intro`) y antes de la tabla de contenidos y el cuerpo. El bloque `relatedLinks` se reserva únicamente para enlaces internos válidos a libros o artículos publicados. **No se utiliza ni debe habilitarse ningún sistema de enlaces externos ni apartados visibles de fuentes o bibliografía en el contenido editorial.**
 
 ---
 
@@ -75,11 +75,29 @@ Cuando corresponda al tema, un artículo deberá desarrollar:
 
 ---
 
-## 4. Investigación, rigor documental y fuentes
+## 4. Investigación interna, rigor editorial y prohibición de fuentes visibles
 
-La investigación debe realizarse **antes** de redactar cada artículo.
+Esta sección establece una **norma permanente y prioritaria** para los 120 artículos del blog (tanto los ya publicados como los que se redacten en futuras tandas).
 
-### Jerarquía de fuentes prioritarias
+### Prohibición absoluta de fuentes visibles en los artículos
+Los artículos publicados **no deben mostrar fuentes, referencias bibliográficas ni atribuciones institucionales**. El contenido visible para el lector debe ser un **texto editorial autónomo, natural y original**.
+
+Queda **estrictamente prohibido** incluir en cualquier parte del contenido visible (párrafos, encabezados, tablas, listas, pies de imagen, recuadros informativos, conclusiones o cualquier otro componente):
+
+- **Enlaces externos** de cualquier clase.
+- **Nombres de universidades, organismos o instituciones** utilizados como atribución de una afirmación.
+- **Expresiones de atribución** como *«según»*, *«de acuerdo con»* o *«tal como explica»* seguidas de una institución, universidad, publicación o fuente.
+- **Citas bibliográficas** (autores, años, revistas científicas, códigos normativos o títulos de manuales utilizados como cita).
+- **Notas al pie** de fuentes o referencias.
+- **Apartados titulados** *«Fuentes»*, *«Fuentes y referencias»*, *«Bibliografía»* o equivalentes.
+- **Bloques de enlaces a documentación externa**.
+
+**No se permite trasladar las fuentes al final del artículo: deben desaparecer por completo de la presentación editorial.**
+
+### Investigación interna y rigor obligatorio
+La prohibición de mostrar fuentes **no** significa que los artículos puedan redactarse sin investigar. La investigación debe realizarse **antes** de redactar cada artículo, utilizando las fuentes exclusivamente como **material de contraste interno**, nunca como contenido visible para el lector.
+
+Jerarquía de fuentes válidas **para investigación interna**:
 1. Organismos públicos y administraciones oficiales.
 2. Universidades y servicios de extensión universitaria.
 3. Publicaciones científicas y estudios originales revisados por pares.
@@ -87,43 +105,40 @@ La investigación debe realizarse **antes** de redactar cada artículo.
 5. Documentación técnica de fabricantes especializados, cuando el tema lo requiera.
 6. Organizaciones de referencia en seguridad, salud laboral y prevención.
 
-**Fuentes no válidas como fundamento principal:** otros blogs, artículos de opinión o webs generalistas que repiten información sin citar fuentes primarias verificables.
+**Fuentes no válidas como fundamento interno principal:** otros blogs, artículos de opinión o webs generalistas que repiten información sin respaldo primario contrastable.
 
-### Cobertura de fuentes
-- Toda afirmación técnica, científica, sanitaria, veterinaria, alimentaria o de seguridad debe contar con respaldo adecuado.
-- **Artículos informativos o técnicos:** preferentemente **3 a 6 fuentes fiables**.
-- **Artículos de alcance limitado o eminentemente organizativo:** pueden apoyarse en menos fuentes cuando realmente no sean necesarias más.
-- La calidad, autoridad y pertinencia prevalecen siempre sobre la cantidad.
+### Reglas de rigor y redacción autónoma
+- **No inventar** datos, estadísticas, recomendaciones técnicas, estudios, porcentajes ni afirmaciones científicas.
+- **Verificación real del contenido:** comprobar que la información contrastada internamente respalda de verdad la afirmación (un código HTTP `200` por sí solo no demuestra rigor documental).
+- Si una afirmación no puede sostenerse con suficiente rigor, debe **matizarse, corregirse o eliminarse**.
+- Conservar siempre la información útil y las precauciones necesarias (salud, animales, alimentación y seguridad), **redactándolas de forma natural y propia**, sin atribuirlas públicamente a una institución.
+  - *No permitido:* «Las orientaciones de [universidad/organismo] insisten en combinar el manejo del estiércol con ventilación constante».
+  - *Editorial correcto:* «La ventilación debe combinarse con una gestión adecuada del estiércol y de la cama, ya que renovar el aire no sustituye la limpieza y el control de la humedad».
 
-### Integración y enlace obligatorio de fuentes
-- **Enlaces contextuales dentro del texto:** incluir el enlace junto a la afirmación concreta que respalda, utilizando como texto del enlace el nombre de la institución o publicación (no expresiones genéricas como «aquí» o «este enlace»).
-- **Apartado final «Fuentes y referencias»:** incluir el nombre del recurso o documento, la institución emisora y el enlace directo.
-- **Enlace directo al documento específico:** no enlazar únicamente la página principal de una institución cuando exista una guía, ficha técnica o artículo concreto que respalde la afirmación.
-
-### Verificación documental obligatoria
-- **No inventar** referencias, títulos de estudios, autores, fechas, porcentajes, estadísticas, resultados ni URLs.
-- **Comprobar que el recurso existe y respalda realmente la afirmación:** un código HTTP `200` por sí solo **no** demuestra que la fuente sustente el dato; debe realizarse también verificación documental del contenido.
-- Si una fuente no puede consultarse o verificarse documentalmente, **no debe utilizarse como fundamento confirmado**: debe sustituirse por otra fuente fiable verificada o eliminarse la afirmación.
+### Aplicación permanente a los 120 artículos
+- **Artículos ya publicados (`001`, `021`, `041`, `061`, `081`, `101`):** mantener revisados y completamente libres de fuentes, enlaces externos y atribuciones institucionales visibles.
+- **Artículos pendientes (los 114 registros en estado `planned` dentro del rango `001`–`120`, incluidas las futuras tandas):** aplicar estas reglas **desde su primera redacción** de forma automática, sin necesidad de recibir nuevas instrucciones.
 
 ---
 
-## 5. Enlaces internos editoriales
+## 5. Política permanente de enlaces internos
 
-Los enlaces internos existen para ayudar al lector a profundizar en aspectos relacionados y facilitar la navegación editorial coherente del sitio.
+Los **únicos enlaces permitidos** dentro del contenido editorial de un artículo son:
 
-### Orientación y tipos de enlace
-Cuando existan destinos pertinentes publicados, buscar de forma natural entre **2 y 5 enlaces contextuales** por artículo (sin forzar nunca enlaces para cumplir una cuota):
+**A. Enlaces internos a libros de Victoria Maciass.**
+Deben conducir a las páginas internas correspondientes del catálogo y estar relacionados de forma natural con el tema tratado.
 
-- **Enlaces contextuales a otros artículos publicados del blog** que amplíen un punto concreto mencionado en el texto.
-- **Un enlace natural al libro complementario del catálogo** cuando corresponda editorialmente.
-- **Otros enlaces internos útiles** (por ejemplo, una categoría del blog o del catálogo) únicamente si aportan información adicional real al lector.
+**B. Enlaces internos a otros artículos del blog.**
+Solo se permiten cuando el destino existe, está en estado **`published`** y aporta información genuinamente complementaria al punto mencionado.
 
-### Reglas obligatorias de enlazado interno
-- **Nunca** enlazar artículos en estado `planned` o `draft`.
-- **No inventar rutas**; comprobar siempre que el destino existe en el registro/catálogo real.
-- **No enlazar por mera coincidencia de categoría:** debe existir relación temática genuina.
+### Reglas obligatorias de enlazado
+- **Nunca** enlazar artículos en estado `planned` o `draft`, ni rutas inexistentes.
+- **No inventar rutas ni enlaces**; comprobar siempre que el destino existe en `BLOG_EDITORIAL_REGISTRY` (en estado `published`) o en el catálogo real de libros.
+- **Sin cuotas mínimas forzadas:** no añadir enlaces artificiales para cumplir una cantidad concreta.
+- **No enlazar por mera coincidencia de categoría:** debe existir relación temática real.
 - **No repetir innecesariamente** el mismo enlace dentro del cuerpo del artículo.
-- Utilizar **textos de enlace descriptivos y naturales**, integrados allí donde resulten útiles para el lector y no agrupados únicamente al final.
+- Utilizar **textos de enlace descriptivos y naturales**, integrados allí donde resulten útiles para el lector.
+- **Prohibición absoluta de enlaces externos** dentro del cuerpo editorial (en párrafos, listas, tablas, recuadros, pies de imagen o cierres).
 - Conservar intactas las **relaciones editoriales aprobadas** en `BLOG_EDITORIAL_REGISTRY`, aunque parte de sus destinos continúen temporalmente en estado `planned` y permanezcan ocultos hasta su publicación.
 - Los enlaces a libros deben **complementar** el artículo con naturalidad; nunca interrumpirlo ni convertirlo en un anuncio comercial.
 
@@ -161,7 +176,7 @@ Cada artículo debe:
 - Emplear con naturalidad el tema principal y sus términos semánticamente relacionados.
 - Organizar la lectura mediante **encabezados descriptivos** pensados para personas, no para buscadores.
 - Incorporar una **tabla de contenidos con anclas funcionales** cuando la extensión y el número de apartados lo justifiquen.
-- Integrar **enlaces internos y externos pertinentes**.
+- Integrar **enlaces internos pertinentes** exclusivamente a libros del catálogo o artículos publicados del blog (sin enlaces externos ni referencias visibles).
 - Ofrecer contenido diferenciado respecto al resto del blog y del catálogo.
 - Evitar la **repetición artificial de palabras clave** (*keyword stuffing*).
 - Evitar títulos, subtítulos o encabezados redactados únicamente para encajar un término de búsqueda.
@@ -185,18 +200,18 @@ Los contenidos que puedan incidir en la salud o la seguridad de personas o anima
 
 ### Animales y mascotas
 - No recomendar medicamentos, dosis ni tratamientos veterinarios sin fundamento riguroso y sin advertir la necesidad de valoración veterinaria.
-- Basarse en fuentes veterinarias o servicios de extensión universitaria fiables.
+- Contrastar la información en la **investigación interna previa** con referencias veterinarias o de extensión universitaria fiables, sin citarlas ni enlazarlas en el texto publicado.
 - No presentar una recomendación general (instalaciones, alimentación, manejo) como válida indistintamente para cualquier animal, edad, clima o entorno.
 
 ### Alimentación y cocina
 - Diferenciar claramente entre organización doméstica, preparación culinaria y conservación segura.
 - Verificar temperaturas, tiempos de refrigeración/congelación y procedimientos de seguridad alimentaria cada vez que se mencionen.
-- Utilizar organismos oficiales de seguridad alimentaria como referencia.
+- Utilizar organismos oficiales de seguridad alimentaria **únicamente como referencia interna de contraste**, sin mencionarlos ni enlazarlos como atribución visible.
 
 ### Manualidades, velas y otras actividades físicas
 - Explicar con transparencia los riesgos reales (incendio, quemaduras, sobrecalentamiento de envases, vapores o intoxicación).
 - No recomendar procedimientos improvisados ni atajos inseguros.
-- Priorizar las instrucciones de seguridad de fabricantes especializados y organismos reconocidos.
+- Contrastar internamente con instrucciones de seguridad de fabricantes especializados y organismos reconocidos, redactando las advertencias de forma propia y directa sin citas institucionales visibles.
 
 ---
 
@@ -230,9 +245,9 @@ Los contenidos que puedan incidir en la salud o la seguridad de personas o anima
 - [ ] **Extensión y profundidad justificadas:** cumple el rango orientativo acorde a la complejidad del tema (1.500–2.200 palabras; 1.800–2.500 en temas complejos/procedimentales; o menor con justificación editorial explícita), sin relleno.
 - [ ] **Estructura adaptativa:** usa únicamente los apartados necesarios con jerarquía clara `H2`/`H3`, sin plantillas rígidas, combinando prosa desarrollada, ejemplos, procedimientos, tablas (cuando aporten claridad) y listas breves.
 - [ ] **Originalidad verificada:** aporta valor diferenciado respecto a otros artículos del blog y a las fichas de libros; no copia, parafrasea índices ni incluye experiencias o credenciales inventadas.
-- [ ] **Respaldo documental:** todas las afirmaciones técnicas, científicas, sanitarias, veterinarias, alimentarias o de seguridad están respaldadas por fuentes primarias/oficiales fiables y **verificadas documentalmente** (no solo por HTTP `200`).
-- [ ] **Fuentes enlazadas:** contiene enlaces contextuales junto a las afirmaciones clave con el nombre de la institución/publicación y un apartado final «Fuentes y referencias» con enlaces directos a los documentos concretos.
-- [ ] **Enlazado interno seguro y útil:** incluye enlaces contextuales pertinentes (orientativamente 2–5 cuando existan destinos publicados), con un enlace natural al libro complementario cuando corresponda, sin enlazar artículos `planned` o `draft`, sin rutas inventadas y sin repeticiones innecesarias.
+- [ ] **Investigación y rigor internos:** todas las afirmaciones técnicas, científicas, sanitarias, veterinarias, alimentarias o de seguridad han sido contrastadas internamente con fuentes fiables (no solo por HTTP `200`), sin inventar datos, estadísticas ni afirmaciones, y matizando o eliminando todo lo que no esté suficientemente respaldado.
+- [ ] **Sin fuentes visibles ni enlaces externos:** el contenido visible (párrafos, encabezados, tablas, listas, pies de imagen, recuadros y conclusiones) carece por completo de enlaces externos, nombres de universidades/organismos/instituciones como atribución, expresiones como «según… / de acuerdo con… / tal como explica…» seguidas de una fuente, citas bibliográficas, notas al pie y apartados de fuentes, referencias o bibliografía.
+- [ ] **Enlazado interno permitido y seguro:** solo contiene enlaces internos naturales a libros de Victoria Maciass o a artículos publicados (`published`) que aporten valor complementario, sin cuotas mínimas forzadas, sin enlazar artículos `planned` o `draft`, sin rutas inventadas y sin enlaces externos.
 - [ ] **Seguridad y rigor temático:** cumple las reglas específicas de salud/bienestar, animales, alimentación o seguridad física; no realiza diagnósticos, promesas sin base ni recomendaciones inseguras.
 - [ ] **SEO editorial natural:** título específico, introducción útil, tabla de contenidos con anclas funcionales cuando la extensión lo justifique, encabezados descriptivos, sin repetición artificial de palabras clave y sin métricas ni promesas de posicionamiento inventadas.
 - [ ] **Redacción revisada:** tono natural, claro y variado; sin clichés vacíos, exceso de viñetas, párrafos artificiales, preguntas frecuentes de relleno, errores ortográficos/gramaticales ni explicaciones ambiguas.

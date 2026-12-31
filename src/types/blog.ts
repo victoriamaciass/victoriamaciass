@@ -15,7 +15,7 @@ export type BlogInlineSegment =
   | {
       text: string;
       href: string;
-      kind: 'internal' | 'external';
+      kind: 'internal';
     };
 
 export type BlogListItem = string | BlogInlineSegment[];
@@ -70,11 +70,6 @@ export interface BlogRelatedLink {
   kind: 'article' | 'book' | 'category';
 }
 
-export interface BlogSource {
-  label: string;
-  url?: string;
-}
-
 export interface BlogCategoryInfo {
   slug: BlogCategorySlug;
   route: string;
@@ -111,7 +106,6 @@ export interface BlogArticle {
   intro: string;
   content: BlogContentBlock[];
   relatedLinks?: BlogRelatedLink[];
-  sources?: BlogSource[];
 }
 
 export interface BlogEditorialRecord {

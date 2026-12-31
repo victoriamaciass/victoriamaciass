@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { GlobalNavbar } from '../components/GlobalNavbar';
 import { CatalogSearchSection } from '../components/CatalogSearchSection';
+import { HomeBlogSection } from '../components/HomeBlogSection';
 import { Footer } from '../components/Footer';
 import { BOOKS_DATA } from '../data/booksData';
 
@@ -210,6 +211,11 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         </section>
+
+        {/* ====================================================================
+            2B. ARTÍCULOS DEL BLOG (hasta 3 artículos publicados aleatorios)
+            ==================================================================== */}
+        <HomeBlogSection />
 
         {/* ====================================================================
             3. SECCIÓN DESTACADA DE COCINA (a ancho completo)
