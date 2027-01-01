@@ -60,7 +60,7 @@ export const CatalogSearchSection: React.FC = () => {
           Encuentra tu próximo libro
         </p>
         <p className="mt-1.5 text-sm sm:text-[15px] text-stone-700 leading-relaxed font-sans">
-          Busca por título, temática o palabra clave y descubre las publicaciones de Victoria Maciass.
+          Explora libros y guías prácticas sobre cocina, salud, mascotas, bienestar emocional, crecimiento personal y actividades artesanales.
         </p>
 
         <form role="search" onSubmit={handleSubmit} className="mt-4 sm:mt-5">
