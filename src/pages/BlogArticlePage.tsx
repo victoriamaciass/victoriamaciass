@@ -11,7 +11,7 @@ import {
   getPublishedArticleByRoute,
   getRelatedBlogArticles,
 } from '../data/blogData';
-import { getResolvedRelatedArticleLinks } from '../data/blogEditorialRegistry';
+import { getResolvedRelatedArticleLinks } from 'virtual:blog-published-related-links';
 import type { BlogInlineSegment } from '../types/blog';
 
 function isSafeInternalPath(path: string): boolean {
