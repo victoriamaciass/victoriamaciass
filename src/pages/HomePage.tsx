@@ -253,23 +253,19 @@ export const HomePage: React.FC = () => {
         <section className="py-14 sm:py-18 md:py-24 border-b border-stone-200/80">
           <div className="max-w-3xl mx-auto px-6 text-center">
             <h1 className="font-serif text-3xl sm:text-4xl md:text-[44px] lg:text-[48px] font-bold tracking-tight text-stone-900 leading-[1.12]">
-              Libros y guías prácticas sobre cocina, salud, mascotas y bienestar
+              Guías reales para cuidar tu cuerpo, tu mente, tus animales y tu mesa
             </h1>
 
             <p className="mt-3 sm:mt-3.5 text-xs sm:text-[14px] font-semibold tracking-[0.16em] uppercase text-stone-600 font-sans">
               Victoria Maciass · Biblioteca editorial
             </p>
 
-            <p className="mt-5 sm:mt-6 text-xl sm:text-2xl md:text-[26px] text-stone-800 leading-snug font-serif italic max-w-2xl mx-auto">
-              &ldquo;Guías reales para cuidar tu cuerpo, tu mente, tus animales y tu mesa.&rdquo;
-            </p>
-
             <div className="mt-5 sm:mt-6 space-y-4 text-[16px] sm:text-[17px] md:text-[18px] text-stone-700 leading-relaxed max-w-2xl mx-auto font-sans">
               <p>
-                {`Victoria Maciass reúne ${BOOKS_DATA.length} libros y guías prácticas organizados en seis áreas temáticas, pensados para responder con claridad a preguntas reales del día a día: desde planificar las comidas de la semana o cuidar a un animal doméstico hasta ordenar rutinas de bienestar o iniciarse en un oficio artesanal.`}
+                {`Aquí reunimos ${BOOKS_DATA.length} libros y guías prácticas distribuidos en seis áreas temáticas. Sus publicaciones abordan cuestiones cotidianas relacionadas con el cuidado de los animales, la alimentación, la salud, el bienestar emocional, el crecimiento personal y las actividades artesanales.`}
               </p>
               <p>
-                Además del catálogo completo, la biblioteca incorpora un blog editorial de lectura abierta que amplía cuestiones concretas sin sustituir la estructura de cada libro. Esta portada funciona como mapa de entrada para orientarte, comparar títulos cercanos y decidir qué leer tanto en tu primera visita como cuando vuelves buscando un tema nuevo.
+                Cada libro desarrolla un tema específico y cuenta con su propia ficha para conocer su contenido y consultar las opciones disponibles. El blog completa el catálogo con artículos gratuitos sobre cuestiones concretas de estas mismas áreas.
               </p>
             </div>
 
