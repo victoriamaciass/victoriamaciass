@@ -253,7 +253,7 @@ export const HomePage: React.FC = () => {
         <section className="py-14 sm:py-18 md:py-24 border-b border-stone-200/80">
           <div className="max-w-3xl mx-auto px-6 text-center">
             <h1 className="font-serif text-3xl sm:text-4xl md:text-[44px] lg:text-[48px] font-bold tracking-tight text-stone-900 leading-[1.12]">
-              Guías reales para cuidar tu cuerpo, tu mente, tus animales y tu mesa
+              Libros y guías prácticas sobre cocina, salud, mascotas y bienestar
             </h1>
 
             <p className="mt-3 sm:mt-3.5 text-xs sm:text-[14px] font-semibold tracking-[0.16em] uppercase text-stone-600 font-sans">
