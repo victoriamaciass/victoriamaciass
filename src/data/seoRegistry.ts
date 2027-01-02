@@ -263,9 +263,9 @@ function getAboutAuthorSchema(): object {
         '@type': 'ProfilePage',
         '@id': `${pageUrl}#webpage`,
         url: pageUrl,
-        name: 'Sobre Victoria Maciass | Autora y sus libros',
+        name: 'Victoria Maciass | Autora y biblioteca de libros',
         description:
-          'Conoce a Victoria Maciass, sus intereses, su trayectoria de aprendizaje y la inspiración detrás de sus libros sobre salud, bienestar, animales, cocina y creatividad.',
+          'Conoce a Victoria Maciass, la autora detrás de una biblioteca de libros sobre salud, bienestar, emociones, mascotas, cocina, crecimiento personal y creatividad.',
         inLanguage: 'es',
         isPartOf: {
           '@id': `${BASE_URL}/#website`,
@@ -610,12 +610,12 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
   // 7a. PÁGINA «SOBRE LA AUTORA» (/sobre-la-autora)
   if (cleanPath === '/sobre-la-autora') {
     const description =
-      'Conoce a Victoria Maciass, sus intereses, su trayectoria de aprendizaje y la inspiración detrás de sus libros sobre salud, bienestar, animales, cocina y creatividad.';
+      'Conoce a Victoria Maciass, la autora detrás de una biblioteca de libros sobre salud, bienestar, emociones, mascotas, cocina, crecimiento personal y creatividad.';
     return {
-      title: 'Sobre Victoria Maciass | Autora y sus libros',
+      title: 'Victoria Maciass | Autora y biblioteca de libros',
       description,
       canonical: `${BASE_URL}/sobre-la-autora`,
-      ogTitle: 'Sobre Victoria Maciass | Autora y sus libros',
+      ogTitle: 'Victoria Maciass | Autora y biblioteca de libros',
       ogDescription: description,
       ogImage: 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg',
       ogUrl: `${BASE_URL}/sobre-la-autora`,
