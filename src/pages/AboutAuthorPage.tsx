@@ -35,7 +35,6 @@ interface AuthorPageSelection {
   universeBooks: BookShowcaseItem[];
   blogHighlights: BlogHighlightItem[];
   discoverBooks: BookShowcaseItem[];
-  alsoInterestingBooks: BookShowcaseItem[];
 }
 
 // Categorías asignadas a las tres posiciones editoriales de la portada.
@@ -184,7 +183,7 @@ function buildAuthorPageSelection(
     BLOG_HIGHLIGHTS_COUNT
   );
 
-  // Bloques 6A y 6B: 6 + 6 libros distintos sin solapamiento (evitando repetir portadas ya cargadas)
+  // Bloque 6: única selección rotativa de 6 libros distintos (sin repetir Hero ni Bloque 3)
   const remaining = bookPool.filter((b) => !usedSlugs.has(b.slug));
   let orderedRemaining: BookShowcaseItem[];
 
@@ -208,26 +207,13 @@ function buildAuthorPageSelection(
     }
   }
 
-  // Si por algún motivo quedaran menos de 12 libros sin usar, completar desde los no incluidos en 6A
   const discoverBooks = orderedRemaining.slice(0, ROTATING_BLOCK_SIZE);
-  const discoverSlugSet = new Set(discoverBooks.map((b) => b.slug));
-  const alsoPool = orderedRemaining.slice(ROTATING_BLOCK_SIZE);
-  const alsoInterestingBooks = alsoPool.slice(0, ROTATING_BLOCK_SIZE);
-  if (alsoInterestingBooks.length < ROTATING_BLOCK_SIZE) {
-    const fallbackPool = (randomized ? shuffle(bookPool) : bookPool).filter(
-      (b) => !discoverSlugSet.has(b.slug) && !alsoInterestingBooks.some((a) => a.slug === b.slug)
-    );
-    alsoInterestingBooks.push(
-      ...fallbackPool.slice(0, ROTATING_BLOCK_SIZE - alsoInterestingBooks.length)
-    );
-  }
 
   return {
     heroBooks,
     universeBooks,
     blogHighlights,
     discoverBooks,
-    alsoInterestingBooks,
   };
 }
 
@@ -765,84 +751,37 @@ export const AboutAuthorPage: React.FC = () => {
         </section>
 
         {/* ====================================================================
-            BLOQUE 6A. DESCUBRE ALGUNOS DE MIS LIBROS (selección rotativa: 6)
+            BLOQUE 6. MÁS LECTURAS DE LA BIBLIOTECA (selección rotativa única: 6)
             ==================================================================== */}
         <section
           id="seleccion-libros"
           aria-labelledby="seleccion-libros-heading"
-          className="bg-[#fbfbf9] py-16 sm:py-20 lg:py-22 border-b border-stone-200/80"
+          className="bg-[#f4f1ea] py-16 sm:py-20 lg:py-22"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-10 sm:mb-12">
-              <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[#163a2b] font-sans mb-3">
-                Selección del catálogo
-              </p>
-              <h2
-                id="seleccion-libros-heading"
-                className="font-serif text-3xl sm:text-[34px] lg:text-[38px] font-bold tracking-tight text-stone-900 leading-[1.14] text-balance"
-              >
-                Descubre algunos de mis libros
-              </h2>
-              <p className="mt-4 text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
-                Detrás de cada publicación hay un tema que me ha despertado interés y que he querido desarrollar en profundidad. Aquí tienes una selección de seis títulos de la biblioteca que se renueva en cada nueva visita.
-              </p>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start mb-10 sm:mb-12">
+              <div className="lg:col-span-5">
+                <div aria-hidden="true" className="w-10 h-px bg-[#163a2b]/50 mb-4" />
+                <h2
+                  id="seleccion-libros-heading"
+                  className="font-serif text-3xl sm:text-[34px] lg:text-[40px] font-bold tracking-tight text-stone-900 leading-[1.12] text-balance"
+                >
+                  Más lecturas de la biblioteca
+                </h2>
+              </div>
+
+              <div className="lg:col-span-7 space-y-3.5 text-[15px] sm:text-[16px] text-stone-700 leading-[1.72] font-sans max-w-[65ch]">
+                <p>
+                  Cada libro nace de una pregunta, una curiosidad o un tema que merece ser explorado con más profundidad. A lo largo de esta biblioteca he reunido publicaciones sobre bienestar, emociones, salud, animales, cocina, creatividad y muchos otros aspectos de la vida cotidiana. Son temas diferentes, pero todos comparten una misma intención: ofrecer información útil, ideas para aprender y contenidos que puedan acompañar al lector en sus propios intereses.
+                </p>
+                <p>
+                  Quizá llegaste hasta aquí buscando una respuesta concreta y encuentres entre estas páginas otro tema que también te interese. Te invito a recorrer esta selección, descubrir nuevas perspectivas y explorar otras publicaciones de la biblioteca.
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-9">
               {selection.discoverBooks.map((book) => (
-                <article key={book.slug} className="flex flex-col">
-                  <Link
-                    to={`/${book.slug}`}
-                    className="group flex flex-col flex-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-4"
-                  >
-                    <div className="aspect-[2/3] w-full max-w-[180px] mx-auto rounded-md overflow-hidden bg-white p-1 shadow-[0_10px_22px_-10px_rgba(28,25,23,0.22)] border border-stone-200/70 transition-transform duration-200 group-hover:-translate-y-1">
-                      <ResilientBookCover
-                        book={book}
-                        alt={`Portada del libro ${book.title}, de Victoria Maciass`}
-                        sizes="(max-width: 639px) 44vw, (max-width: 1023px) 28vw, 175px"
-                        loading="lazy"
-                      />
-                    </div>
-
-                    <p className="mt-3 text-[11.5px] text-stone-500 font-sans truncate">
-                      {book.categoryTitle}
-                    </p>
-                    <h3 className="mt-1 font-serif text-[14px] sm:text-[14.5px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[2.55rem]">
-                      {book.title}
-                    </h3>
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ====================================================================
-            BLOQUE 6B. TAMBIÉN PUEDE INTERESARTE (6 libros distintos sin repetir)
-            ==================================================================== */}
-        <section
-          id="tambien-puede-interesarte"
-          aria-labelledby="tambien-interesarte-heading"
-          className="bg-[#f4f1ea] py-16 sm:py-20 lg:py-22"
-        >
-          <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-10 sm:mb-12">
-              <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[#163a2b] font-sans mb-3">
-                Más lecturas de la biblioteca
-              </p>
-              <h2
-                id="tambien-interesarte-heading"
-                className="font-serif text-3xl sm:text-[34px] lg:text-[38px] font-bold tracking-tight text-stone-900 leading-[1.14] text-balance"
-              >
-                También puede interesarte
-              </h2>
-              <p className="mt-4 text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
-                Otras seis publicaciones diferentes del catálogo para seguir explorando nuevas materias y enfoques cotidianos.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-9">
-              {selection.alsoInterestingBooks.map((book) => (
                 <article key={book.slug} className="flex flex-col">
                   <Link
                     to={`/${book.slug}`}
@@ -868,7 +807,7 @@ export const AboutAuthorPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="mt-12 text-center">
+            <div className="mt-10 sm:mt-12 text-center">
               <Link
                 to="/"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 text-[15px] sm:text-[16px] font-semibold text-white bg-[#163a2b] hover:bg-[#102a1f] rounded-xl transition-colors shadow-2xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f1ea]"

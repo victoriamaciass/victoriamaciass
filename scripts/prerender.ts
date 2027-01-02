@@ -504,14 +504,14 @@ async function prerender() {
         '¿Qué tienen en común todos mis libros?',
         'Un universo de libros para diferentes intereses.',
         'Libros para aprender, descubrir y poner en práctica.',
-        'Descubre algunos de mis libros',
-        'También puede interesarte',
+        'Más lecturas de la biblioteca',
         'Siempre hay algo nuevo por descubrir.',
         'Explorar todos los libros',
         'Entrar en la biblioteca',
         'id="portada-libros"',
         'id="universo-editorial"',
         'id="articulos-categorias"',
+        'id="seleccion-libros"',
         'https://victoriamaciass.vercel.app/sobre-la-autora',
         'ProfilePage',
       ];
@@ -526,7 +526,6 @@ async function prerender() {
       const universeMatch = content.match(/<section[^>]*id="universo-editorial"[\s\S]*?<\/section>/);
       const blogMatch = content.match(/<section[^>]*id="articulos-categorias"[\s\S]*?<\/section>/);
       const discoverMatch = content.match(/<section[^>]*id="seleccion-libros"[\s\S]*?<\/section>/);
-      const alsoMatch = content.match(/<section[^>]*id="tambien-puede-interesarte"[\s\S]*?<\/section>/);
 
       const extractSlugs = (htmlBlock: string) =>
         [...new Set([...htmlBlock.matchAll(/<article[\s\S]*?href="\/([^"#]+)"/g)].map((m) => m[1]))];
@@ -537,8 +536,6 @@ async function prerender() {
       const universeSlugs = universeMatch ? extractSlugs(universeMatch[0]) : [];
       const blogLinks = blogMatch ? extractLinks(blogMatch[0]) : [];
       const discoverSlugs = discoverMatch ? extractSlugs(discoverMatch[0]) : [];
-      const alsoSlugs = alsoMatch ? extractSlugs(alsoMatch[0]) : [];
-      const overlap = discoverSlugs.filter((s) => alsoSlugs.includes(s));
 
       if (heroLinks.length < 3 || universeSlugs.length !== 6) {
         console.error(
@@ -552,10 +549,18 @@ async function prerender() {
         );
         failedChecks++;
       }
-      if (discoverSlugs.length !== 6 || alsoSlugs.length !== 6 || overlap.length > 0) {
+      if (discoverSlugs.length !== 6) {
         console.error(
-          `❌ ERROR: /sobre-la-autora rotación SSG inválida (bloque 1: ${discoverSlugs.length}, bloque 2: ${alsoSlugs.length}, solapamiento: ${overlap.join(', ')})`
+          `❌ ERROR: /sobre-la-autora sección unificada «Más lecturas de la biblioteca» inválida (libros: ${discoverSlugs.length})`
         );
+        failedChecks++;
+      }
+      if (
+        content.includes('id="tambien-puede-interesarte"') ||
+        content.includes('También puede interesarte') ||
+        content.includes('Descubre algunos de mis libros')
+      ) {
+        console.error('❌ ERROR: /sobre-la-autora todavía contiene títulos o IDs de las secciones fusionadas');
         failedChecks++;
       }
 
