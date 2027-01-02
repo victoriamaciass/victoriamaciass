@@ -7,12 +7,10 @@ import { BOOKS_DATA } from '../data/booksData';
 import { CATEGORIES_LIST } from '../data/categoriesData';
 import { getBookCover } from '../data/bookCovers';
 import {
-  BLOG_CATEGORIES,
   getBlogArticleRoute,
-  getPublishedArticlesByCategory,
+  getPublishedBlogArticles,
 } from '../data/blogData';
 import type { CategoryId } from '../types/book';
-import type { BlogCategorySlug } from '../types/blog';
 
 interface BookShowcaseItem {
   slug: string;
@@ -24,11 +22,7 @@ interface BookShowcaseItem {
 
 interface BlogHighlightItem {
   id: string;
-  categorySlug: BlogCategorySlug;
-  categoryTitle: string;
-  categoryRoute: string;
   articleTitle: string;
-  articleDescription: string;
   articleRoute: string;
   imageSrc: string;
   imageAlt: string;
@@ -52,6 +46,7 @@ const HERO_CATEGORY_SLOTS: readonly CategoryId[] = [
 ];
 
 const ROTATING_BLOCK_SIZE = 6;
+const BLOG_HIGHLIGHTS_COUNT = 3;
 
 // Caché por carga completa de página: mantiene estables las selecciones
 // durante la navegación interna y genera una nueva rotación al recargar.
@@ -100,38 +95,33 @@ function getEligibleCatalogBooks(): BookShowcaseItem[] {
   return eligible;
 }
 
-function getEligibleBlogByCategory(): Map<BlogCategorySlug, BlogHighlightItem[]> {
-  const map = new Map<BlogCategorySlug, BlogHighlightItem[]>();
+function getEligibleBlogArticles(): BlogHighlightItem[] {
+  const articles = getPublishedBlogArticles();
+  const seenIds = new Set<string>();
+  const seenRoutes = new Set<string>();
+  const eligible: BlogHighlightItem[] = [];
 
-  for (const blogCat of BLOG_CATEGORIES) {
-    const articles = getPublishedArticlesByCategory(blogCat.slug);
-    const items: BlogHighlightItem[] = [];
+  for (const article of articles) {
+    if (article.status !== 'published') continue;
+    if (!article.id || !article.slug || !article.title || !article.coverImage?.src) continue;
 
-    for (const article of articles) {
-      if (article.status !== 'published') continue;
-      if (!article.slug || !article.title || !article.coverImage?.src) continue;
+    const articleRoute = getBlogArticleRoute(article);
+    if (seenIds.has(article.id) || seenRoutes.has(articleRoute)) continue;
 
-      items.push({
-        id: article.id,
-        categorySlug: blogCat.slug,
-        categoryTitle: blogCat.title,
-        categoryRoute: blogCat.route,
-        articleTitle: article.title,
-        articleDescription: article.seoDescription,
-        articleRoute: getBlogArticleRoute(article),
-        imageSrc: article.coverImage.src,
-        imageAlt: article.coverImage.alt || article.title,
-        imageWidth: article.coverImage.width || 1200,
-        imageHeight: article.coverImage.height || 670,
-      });
-    }
-
-    if (items.length > 0) {
-      map.set(blogCat.slug, items);
-    }
+    seenIds.add(article.id);
+    seenRoutes.add(articleRoute);
+    eligible.push({
+      id: article.id,
+      articleTitle: article.title,
+      articleRoute,
+      imageSrc: article.coverImage.src,
+      imageAlt: article.coverImage.alt || article.title,
+      imageWidth: article.coverImage.width || 1200,
+      imageHeight: article.coverImage.height || 670,
+    });
   }
 
-  return map;
+  return eligible;
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -169,7 +159,7 @@ function pickFromCategory(
  */
 function buildAuthorPageSelection(
   bookPool: BookShowcaseItem[],
-  blogMap: Map<BlogCategorySlug, BlogHighlightItem[]>,
+  blogPool: BlogHighlightItem[],
   randomized: boolean
 ): AuthorPageSelection {
   const usedSlugs = new Set<string>();
@@ -188,14 +178,11 @@ function buildAuthorPageSelection(
     if (picked) universeBooks.push(picked);
   }
 
-  // Bloque 4: exclusivamente publicaciones reales del blog (1 por categoría disponible)
-  const blogHighlights: BlogHighlightItem[] = [];
-  for (const blogCat of BLOG_CATEGORIES) {
-    const candidates = blogMap.get(blogCat.slug);
-    if (!candidates || candidates.length === 0) continue;
-    const chosen = randomized ? shuffle(candidates)[0] : candidates[0];
-    if (chosen) blogHighlights.push(chosen);
-  }
+  // Bloque 4: 3 artículos reales aleatorios del blog (sin reemplazo ni límite por categoría)
+  const blogHighlights = (randomized ? shuffle(blogPool) : blogPool).slice(
+    0,
+    BLOG_HIGHLIGHTS_COUNT
+  );
 
   // Bloques 6A y 6B: 6 + 6 libros distintos sin solapamiento (evitando repetir portadas ya cargadas)
   const remaining = bookPool.filter((b) => !usedSlugs.has(b.slug));
@@ -246,13 +233,13 @@ function buildAuthorPageSelection(
 
 function getOrCreatePageLoadSelection(
   bookPool: BookShowcaseItem[],
-  blogMap: Map<BlogCategorySlug, BlogHighlightItem[]>
+  blogPool: BlogHighlightItem[]
 ): AuthorPageSelection {
   if (typeof window === 'undefined') {
-    return buildAuthorPageSelection(bookPool, blogMap, false);
+    return buildAuthorPageSelection(bookPool, blogPool, false);
   }
   if (!cachedAuthorPageSelection) {
-    cachedAuthorPageSelection = buildAuthorPageSelection(bookPool, blogMap, true);
+    cachedAuthorPageSelection = buildAuthorPageSelection(bookPool, blogPool, true);
   }
   return cachedAuthorPageSelection;
 }
@@ -344,8 +331,8 @@ const ResilientBlogImage: React.FC<{
 
   if (hasError || !item.imageSrc) {
     return (
-      <div className="w-full aspect-[1200/670] flex items-center justify-center p-5 text-center bg-[#efece4] text-stone-700 font-serif text-sm">
-        {item.categoryTitle}
+      <div className="w-full h-full flex items-center justify-center p-5 text-center bg-[#efece4] text-stone-700 font-serif text-sm leading-snug">
+        {item.articleTitle}
       </div>
     );
   }
@@ -360,24 +347,24 @@ const ResilientBlogImage: React.FC<{
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className="w-full aspect-[1200/670] object-cover block transition-transform duration-300 group-hover:scale-[1.03]"
+      className="w-full h-full object-cover block transition-transform duration-300 group-hover:scale-[1.03]"
     />
   );
 };
 
 export const AboutAuthorPage: React.FC = () => {
   const eligibleBooks = useMemo(() => getEligibleCatalogBooks(), []);
-  const eligibleBlogMap = useMemo(() => getEligibleBlogByCategory(), []);
+  const eligibleBlogArticles = useMemo(() => getEligibleBlogArticles(), []);
 
   // Inicialización determinista para coincidir exactamente con el HTML prerenderizado (SSG)
   // y evitar discrepancias de hidratación o saltos de altura.
   const [selection, setSelection] = useState<AuthorPageSelection>(() =>
-    buildAuthorPageSelection(eligibleBooks, eligibleBlogMap, false)
+    buildAuthorPageSelection(eligibleBooks, eligibleBlogArticles, false)
   );
 
   useEffect(() => {
-    setSelection(getOrCreatePageLoadSelection(eligibleBooks, eligibleBlogMap));
-  }, [eligibleBooks, eligibleBlogMap]);
+    setSelection(getOrCreatePageLoadSelection(eligibleBooks, eligibleBlogArticles));
+  }, [eligibleBooks, eligibleBlogArticles]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fbfbf9] text-stone-900 font-sans selection:bg-stone-200">
@@ -684,36 +671,26 @@ export const AboutAuthorPage: React.FC = () => {
             </div>
 
             {selection.blogHighlights.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 max-w-[460px] mx-auto md:max-w-none">
                 {selection.blogHighlights.map((item) => (
                   <article
-                    key={item.categorySlug}
+                    key={item.id}
                     className="flex flex-col bg-white border border-stone-200/90 rounded-2xl overflow-hidden transition-colors duration-200 hover:border-[#163a2b]/50"
                   >
                     <Link
                       to={item.articleRoute}
                       className="group flex flex-col flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#163a2b]"
                     >
-                      <div className="overflow-hidden bg-[#f0ede6]">
+                      <div className="aspect-[1200/670] w-full overflow-hidden bg-[#f0ede6]">
                         <ResilientBlogImage item={item} />
                       </div>
 
-                      <div className="flex-1 flex flex-col justify-between p-5 sm:p-6">
-                        <div>
-                          <p className="text-xs font-medium text-[#163a2b] font-sans">
-                            {item.categoryTitle}
-                          </p>
+                      <div className="flex-1 flex flex-col justify-between gap-3 p-4 sm:p-5">
+                        <h3 className="font-serif text-[17px] sm:text-[18px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[2.85rem]">
+                          {item.articleTitle}
+                        </h3>
 
-                          <h3 className="mt-1.5 font-serif text-[19px] sm:text-[20px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[3.2rem]">
-                            {item.articleTitle}
-                          </h3>
-
-                          <p className="mt-2.5 text-[14px] sm:text-[14.5px] text-stone-700 leading-relaxed font-sans line-clamp-3 min-h-[4.4rem]">
-                            {item.articleDescription}
-                          </p>
-                        </div>
-
-                        <span className="mt-5 pt-3.5 border-t border-stone-100 inline-flex items-center gap-1.5 text-sm font-semibold text-[#163a2b] group-hover:text-[#102a1f] transition-colors">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#163a2b] group-hover:text-[#102a1f] transition-colors">
                           <span>Leer artículo</span>
                           <ArrowRight
                             className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"

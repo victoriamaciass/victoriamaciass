@@ -546,9 +546,9 @@ async function prerender() {
         );
         failedChecks++;
       }
-      if (blogLinks.length !== 6 || blogLinks.some((l) => !l.startsWith('/blog/'))) {
+      if (blogLinks.length !== 3 || blogLinks.some((l) => !l.startsWith('/blog/'))) {
         console.error(
-          `❌ ERROR: /sobre-la-autora bloque 4 debe contener exclusivamente 6 artículos /blog/..., encontrados: ${blogLinks.join(', ')}`
+          `❌ ERROR: /sobre-la-autora bloque 4 debe contener exclusivamente 3 artículos /blog/..., encontrados: ${blogLinks.join(', ')}`
         );
         failedChecks++;
       }
