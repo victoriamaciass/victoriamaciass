@@ -252,6 +252,58 @@ function getLegalSchema(doc: LegalDocumentData): object {
 }
 
 /**
+ * Genera el Schema.org JSON-LD para la página «Sobre la autora» (/sobre-la-autora)
+ */
+function getAboutAuthorSchema(): object {
+  const pageUrl = `${BASE_URL}/sobre-la-autora`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: 'Sobre Victoria Maciass | Autora y sus libros',
+        description:
+          'Conoce a Victoria Maciass, sus intereses, su trayectoria de aprendizaje y la inspiración detrás de sus libros sobre salud, bienestar, animales, cocina y creatividad.',
+        inLanguage: 'es',
+        isPartOf: {
+          '@id': `${BASE_URL}/#website`,
+        },
+        mainEntity: {
+          '@id': `${BASE_URL}/#author`,
+        },
+      },
+      {
+        '@type': 'Person',
+        '@id': `${BASE_URL}/#author`,
+        name: 'Victoria Maciass',
+        url: pageUrl,
+        image: 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumbs`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Inicio',
+            item: `${BASE_URL}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Sobre la autora',
+            item: pageUrl,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/**
  * Genera el Schema.org JSON-LD para la portada del blog (/blog)
  */
 function getBlogHomeSchema(): object {
@@ -552,6 +604,25 @@ function getSeoForRouteInternal(pathname: string): RouteSeoData | undefined {
       ogType: 'website',
       twitterCard: 'summary_large_image',
       schemaJsonLd: getCategorySchema(cat, books),
+    };
+  }
+
+  // 7a. PÁGINA «SOBRE LA AUTORA» (/sobre-la-autora)
+  if (cleanPath === '/sobre-la-autora') {
+    const description =
+      'Conoce a Victoria Maciass, sus intereses, su trayectoria de aprendizaje y la inspiración detrás de sus libros sobre salud, bienestar, animales, cocina y creatividad.';
+    return {
+      title: 'Sobre Victoria Maciass | Autora y sus libros',
+      description,
+      canonical: `${BASE_URL}/sobre-la-autora`,
+      ogTitle: 'Sobre Victoria Maciass | Autora y sus libros',
+      ogDescription: description,
+      ogImage: 'https://ik.imagekit.io/hr20qlpupi/victoria/icono8-victoriamaciass.jpg',
+      ogUrl: `${BASE_URL}/sobre-la-autora`,
+      ogType: 'profile',
+      twitterCard: 'summary_large_image',
+      robots: 'index, follow',
+      schemaJsonLd: getAboutAuthorSchema(),
     };
   }
 
@@ -1312,6 +1383,7 @@ export function getAllPublicRoutes(): string[] {
   for (const book of BOOKS_DATA) {
     routes.push(`/${book.slug}`);
   }
+  routes.push('/sobre-la-autora');
   for (const legalSlug of LEGAL_ROUTES_ORDER) {
     routes.push(`/${legalSlug}`);
   }
@@ -1367,7 +1439,7 @@ export function useApplyRouteSeo(pathname: string) {
         document.head.appendChild(metaKw);
       }
       metaKw.setAttribute('content', seo.keywords);
-    } else if (pathname.startsWith('/blog')) {
+    } else if (pathname.startsWith('/blog') || pathname.replace(/\/+$/, '') === '/sobre-la-autora') {
       const existingMetaKw = document.querySelector('meta[name="keywords"]');
       if (existingMetaKw) {
         existingMetaKw.remove();

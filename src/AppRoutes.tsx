@@ -8,6 +8,7 @@ import { LegalPage } from './pages/LegalPage';
 import { BlogHomePage } from './pages/BlogHomePage';
 import { BlogCategoryPage } from './pages/BlogCategoryPage';
 import { BlogArticlePage } from './pages/BlogArticlePage';
+import { AboutAuthorPage } from './pages/AboutAuthorPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 
@@ -31,6 +32,11 @@ export const AppRoutes: React.FC = () => {
         <Route path="/cuerpo-salud" element={<CategoryPage categorySlug="cuerpo-salud" />} />
         <Route path="/cocina" element={<CategoryPage categorySlug="cocina" />} />
         <Route path="/manos-misterio" element={<CategoryPage categorySlug="manos-misterio" />} />
+
+        {/* ==================================================================
+            SOBRE LA AUTORA
+            ================================================================== */}
+        <Route path="/sobre-la-autora" element={<AboutAuthorPage />} />
 
         {/* ==================================================================
             PÁGINAS LEGALES

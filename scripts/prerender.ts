@@ -108,7 +108,7 @@ async function prerender() {
           `  <meta name="keywords" content="${escapeHtml(seo.keywords)}" />\n</head>`
         );
       }
-    } else if ((route.startsWith('/blog') && !seo.keywords) || route === '/motivacion' || route === '/mente' || route === '/numeros' || route === '/varices' || route === '/sudoracion' || route === '/celulitis' || route === '/metabolismo' || route === '/desintoxica' || route === '/desintoxicar-peso' || route === '/fertilidad' || route === '/keto' || route === '/conjuros' || route === '/ensaladas-sabores' || route === '/ensaladas-150' || route === '/recetas-bajar-peso' || route === '/recetas-fitness' || route === '/recetas-quinoa' || route === '/aderezos' || route === '/arte-paella' || route === '/paellas-100' || route === '/arroces-alma' || route === '/carnes-rojas' || route === '/sabores-irresistibles' || route === '/recetas-pollo' || route === '/recetas-variadas' || route === '/cocina-deliciosa' || route === '/cocina-espanol' || route === '/freidora-aire' || route === '/galletas-epicas' || route === '/sistema-inmunologico' || route === '/politica-privacidad' || route === '/politica-cookies' || route === '/terminos-condiciones' || route === '/aviso-legal') {
+    } else if (route === '/sobre-la-autora' || (route.startsWith('/blog') && !seo.keywords) || route === '/motivacion' || route === '/mente' || route === '/numeros' || route === '/varices' || route === '/sudoracion' || route === '/celulitis' || route === '/metabolismo' || route === '/desintoxica' || route === '/desintoxicar-peso' || route === '/fertilidad' || route === '/keto' || route === '/conjuros' || route === '/ensaladas-sabores' || route === '/ensaladas-150' || route === '/recetas-bajar-peso' || route === '/recetas-fitness' || route === '/recetas-quinoa' || route === '/aderezos' || route === '/arte-paella' || route === '/paellas-100' || route === '/arroces-alma' || route === '/carnes-rojas' || route === '/sabores-irresistibles' || route === '/recetas-pollo' || route === '/recetas-variadas' || route === '/cocina-deliciosa' || route === '/cocina-espanol' || route === '/freidora-aire' || route === '/galletas-epicas' || route === '/sistema-inmunologico' || route === '/politica-privacidad' || route === '/politica-cookies' || route === '/terminos-condiciones' || route === '/aviso-legal') {
       pageHtml = pageHtml.replace(/\s*<meta\s+name="keywords"\s+content=".*?"\s*\/?>\r?\n?/, '\n');
     }
 
@@ -414,7 +414,7 @@ async function prerender() {
     // F2. Botón CTA "Comprar ahora" y ancla "opciones-compra" en las 40 fichas individuales
     const categoryRoutes = ['/cocina', '/mascotas', '/mente-emociones', '/crecimiento-personal', '/cuerpo-salud', '/manos-misterio'];
     const legalRoutes = ['/politica-privacidad', '/politica-cookies', '/terminos-condiciones', '/aviso-legal'];
-    if (route !== '/' && !categoryRoutes.includes(route) && !legalRoutes.includes(route) && !route.startsWith('/blog')) {
+    if (route !== '/' && route !== '/sobre-la-autora' && !categoryRoutes.includes(route) && !legalRoutes.includes(route) && !route.startsWith('/blog')) {
       if (!content.includes('Comprar ahora')) {
         console.error(`❌ ERROR: No se encontró el botón "Comprar ahora" en la ficha ${route}`);
         failedChecks++;
@@ -444,6 +444,7 @@ async function prerender() {
       'icono7-victoriamaciass.jpg',
       'Biblioteca práctica de guías y recetarios',
       'Todos los derechos reservados.',
+      'href="/sobre-la-autora"',
       'href="/politica-privacidad"',
       'href="/politica-cookies"',
       'href="/terminos-condiciones"',
@@ -491,6 +492,29 @@ async function prerender() {
     } else {
       if (!content.includes('<meta name="robots" content="index, follow" />') || content.includes('noindex')) {
         console.error(`❌ ERROR: La página indexable ${route} no conserva <meta name="robots" content="index, follow" />`);
+        failedChecks++;
+      }
+    }
+
+    // F6. Comprobación específica para /sobre-la-autora
+    if (route === '/sobre-la-autora') {
+      const requiredAboutStrings = [
+        'Sobre Victoria Maciass',
+        'Una biblioteca que refleja mis inquietudes',
+        'Mi manera de entender el aprendizaje',
+        'Porque siempre hay algo nuevo por descubrir.',
+        '<strong>Victoria Maciass</strong>',
+        'https://victoriamaciass.vercel.app/sobre-la-autora',
+        'ProfilePage',
+      ];
+      for (const str of requiredAboutStrings) {
+        if (!content.includes(str)) {
+          console.error(`❌ ERROR: /sobre-la-autora no contiene la cadena requerida: "${str}"`);
+          failedChecks++;
+        }
+      }
+      if (content.includes('<meta name="keywords"')) {
+        console.error('❌ ERROR: /sobre-la-autora no debe incluir <meta name="keywords">');
         failedChecks++;
       }
     }

@@ -56,22 +56,31 @@ export const Footer: React.FC = () => {
           </p>
         </div>
 
-        {/* Línea divisoria sutil y fila inferior de enlaces legales */}
+        {/* Línea divisoria sutil y fila inferior de enlaces */}
         <div className="mt-4 pt-3.5 border-t border-stone-200/80">
-          <nav
-            aria-label="Enlaces legales"
-            className="flex flex-wrap items-center justify-start sm:justify-end gap-x-5 sm:gap-x-6 gap-y-1 text-xs sm:text-[13px] text-stone-600 font-sans"
-          >
-            {FOOTER_LEGAL_LINKS.map((doc) => (
-              <Link
-                key={doc.slug}
-                to={doc.route}
-                className="py-1 sm:py-0.5 hover:text-stone-950 hover:underline underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b]"
-              >
-                {doc.navTitle}
-              </Link>
-            ))}
-          </nav>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-6">
+            <Link
+              to="/sobre-la-autora"
+              className="py-1 sm:py-0.5 text-xs sm:text-[13px] font-medium text-stone-700 hover:text-stone-950 hover:underline underline-offset-4 transition-colors rounded w-fit focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b]"
+            >
+              Sobre la autora
+            </Link>
+
+            <nav
+              aria-label="Enlaces legales"
+              className="flex flex-wrap items-center justify-start sm:justify-end gap-x-5 sm:gap-x-6 gap-y-1 text-xs sm:text-[13px] text-stone-600 font-sans"
+            >
+              {FOOTER_LEGAL_LINKS.map((doc) => (
+                <Link
+                  key={doc.slug}
+                  to={doc.route}
+                  className="py-1 sm:py-0.5 hover:text-stone-950 hover:underline underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b]"
+                >
+                  {doc.navTitle}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </div>
     </footer>
