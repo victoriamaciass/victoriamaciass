@@ -504,7 +504,8 @@ async function prerender() {
         '¿Qué tienen en común todos mis libros?',
         'Un universo de libros para diferentes intereses.',
         'Libros para aprender, descubrir y poner en práctica.',
-        'Cada libro, una nueva historia por descubrir.',
+        'Descubre algunos de mis libros',
+        'También puede interesarte',
         'Siempre hay algo nuevo por descubrir.',
         'Explorar todos los libros',
         'Entrar en la biblioteca',
@@ -514,14 +515,6 @@ async function prerender() {
         'href="/cuerpo-salud"',
         'href="/cocina"',
         'href="/manos-misterio"',
-        'href="/gatos"',
-        'href="/gallinas"',
-        'href="/ansiedad-vida"',
-        'href="/habitos"',
-        'href="/metabolismo"',
-        'href="/arte-paella"',
-        'href="/freidora-aire"',
-        'href="/velas"',
         'https://victoriamaciass.vercel.app/sobre-la-autora',
         'ProfilePage',
       ];
@@ -531,6 +524,23 @@ async function prerender() {
           failedChecks++;
         }
       }
+
+      // Verificar que ambos bloques rotativos tengan 6 libros distintos y 0 solapamiento
+      const discoverMatch = content.match(/<section[^>]*id="seleccion-libros"[\s\S]*?<\/section>/);
+      const alsoMatch = content.match(/<section[^>]*id="tambien-puede-interesarte"[\s\S]*?<\/section>/);
+      const extractSlugs = (sectionHtml: string) =>
+        [...new Set([...sectionHtml.matchAll(/<article[\s\S]*?href="\/([^"#]+)"/g)].map((m) => m[1]))];
+      const discoverSlugs = discoverMatch ? extractSlugs(discoverMatch[0]) : [];
+      const alsoSlugs = alsoMatch ? extractSlugs(alsoMatch[0]) : [];
+      const overlap = discoverSlugs.filter((s) => alsoSlugs.includes(s));
+
+      if (discoverSlugs.length !== 6 || alsoSlugs.length !== 6 || overlap.length > 0) {
+        console.error(
+          `❌ ERROR: /sobre-la-autora rotación SSG inválida (bloque 1: ${discoverSlugs.length}, bloque 2: ${alsoSlugs.length}, solapamiento: ${overlap.join(', ')})`
+        );
+        failedChecks++;
+      }
+
       if (content.includes('<meta name="keywords"')) {
         console.error('❌ ERROR: /sobre-la-autora no debe incluir <meta name="keywords">');
         failedChecks++;
