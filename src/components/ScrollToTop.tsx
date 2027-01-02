@@ -9,33 +9,37 @@ interface ScrollPosition {
   y: number;
 }
 
-const STORAGE_KEY = 'vm_scroll_positions_v1';
+const STORAGE_KEY = 'vm_scroll_positions_v2';
 const MAX_STORED_ENTRIES = 60;
 
-function readHistoryKey(): string | null {
-  if (typeof window === 'undefined') return null;
-  const state = window.history.state as { key?: unknown } | null;
-  return typeof state?.key === 'string' && state.key.length > 0 ? state.key : null;
-}
-
-function getStorageFallback(entryKey: string): ScrollPosition | undefined {
+function readStorageMap(): Record<string, ScrollPosition> {
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return undefined;
+    if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, ScrollPosition>;
-    const pos = parsed[entryKey];
-    if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
-      return pos;
-    }
+    return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
-    // Ignorar errores de acceso a sessionStorage
+    return {};
+  }
+}
+
+function getStorageFallback(key: string): ScrollPosition | undefined {
+  const parsed = readStorageMap();
+  const pos = parsed[key];
+  if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+    return pos;
   }
   return undefined;
 }
 
 function writeStorageFallback(positions: Map<string, ScrollPosition>): void {
   try {
-    const entries = Array.from(positions.entries()).slice(-MAX_STORED_ENTRIES);
+    const existing = readStorageMap();
+    const merged = new Map<string, ScrollPosition>(Object.entries(existing));
+    for (const [k, v] of positions.entries()) {
+      merged.set(k, v);
+    }
+    const entries = Array.from(merged.entries()).slice(-MAX_STORED_ENTRIES);
     const obj: Record<string, ScrollPosition> = {};
     for (const [k, v] of entries) {
       obj[k] = v;
@@ -44,6 +48,18 @@ function writeStorageFallback(positions: Map<string, ScrollPosition>): void {
   } catch {
     // Ignorar errores de acceso a sessionStorage
   }
+}
+
+function getReloadKey(pathname: string, search: string): string {
+  return `reload:${pathname}${search}`;
+}
+
+function isBrowserReloadNavigation(): boolean {
+  if (typeof window === 'undefined' || !window.performance?.getEntriesByType) {
+    return false;
+  }
+  const entries = window.performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  return entries[0]?.type === 'reload';
 }
 
 function instantScrollTo(x: number, y: number): void {
@@ -84,11 +100,10 @@ function scrollToHashElement(hash: string): boolean {
 
 /**
  * Gestión global del scroll en React Router:
- * - En navegación normal (PUSH / REPLACE): inicia siempre arriba de forma inmediata,
- *   salvo cuando existe un ancla válida (#id) en la URL.
- * - En navegación del historial (Atrás / Adelante - POP): desactiva la restauración
- *   automática del navegador (history.scrollRestoration = 'manual') y recupera la
- *   posición guardada para esa entrada del historial.
+ * - Respeta la restauración nativa del navegador (`history.scrollRestoration` no se fuerza a 'manual').
+ * - Al recargar una página o volver atrás/adelante en el historial (POP), nunca ejecuta
+ *   `window.scrollTo(0, 0)` y conserva la posición previa con respaldo en sessionStorage.
+ * - En navegaciones internas normales (PUSH / REPLACE) hacia otra ruta, lleva al inicio o al ancla #id.
  */
 export const ScrollToTop: React.FC = () => {
   const location = useLocation();
@@ -99,6 +114,7 @@ export const ScrollToTop: React.FC = () => {
   const settledPathRef = useRef<string | null>(null);
   const isInitialMountRef = useRef<boolean>(true);
   const isProgrammaticScrollRef = useRef<boolean>(false);
+  const allowSavingRef = useRef<boolean>(false);
 
   const entryKey =
     location.key && location.key !== 'default'
@@ -106,15 +122,10 @@ export const ScrollToTop: React.FC = () => {
       : `${location.pathname}${location.search}${location.hash}`;
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('scrollRestoration' in window.history)) {
-      return;
-    }
-
-    const previousScrollRestoration = window.history.scrollRestoration;
-    window.history.scrollRestoration = 'manual';
+    if (typeof window === 'undefined') return;
 
     const saveCurrentPosition = () => {
-      if (isProgrammaticScrollRef.current) return;
+      if (isProgrammaticScrollRef.current || !allowSavingRef.current) return;
 
       const activeKey = settledEntryKeyRef.current;
       const activePath = settledPathRef.current;
@@ -123,17 +134,16 @@ export const ScrollToTop: React.FC = () => {
       const currentBrowserPath = `${window.location.pathname}${window.location.search}`;
       if (currentBrowserPath !== activePath) return;
 
-      const historyStateKey = readHistoryKey();
-      if (historyStateKey !== null && historyStateKey !== activeKey) {
-        return;
-      }
-
       const pos: ScrollPosition = {
         x: window.scrollX || document.documentElement.scrollLeft || 0,
         y: window.scrollY || document.documentElement.scrollTop || 0,
       };
 
       positionsRef.current.set(activeKey, pos);
+      positionsRef.current.set(
+        getReloadKey(window.location.pathname, window.location.search),
+        pos
+      );
       if (positionsRef.current.size > MAX_STORED_ENTRIES) {
         const oldestKey = positionsRef.current.keys().next().value;
         if (oldestKey !== undefined) {
@@ -143,13 +153,24 @@ export const ScrollToTop: React.FC = () => {
       writeStorageFallback(positionsRef.current);
     };
 
+    const handleUserScrollCancel = () => {
+      if (isProgrammaticScrollRef.current) {
+        isProgrammaticScrollRef.current = false;
+      }
+    };
+
     window.addEventListener('scroll', saveCurrentPosition, { passive: true });
     window.addEventListener('pagehide', saveCurrentPosition);
+    window.addEventListener('beforeunload', saveCurrentPosition);
+    window.addEventListener('wheel', handleUserScrollCancel, { passive: true });
+    window.addEventListener('touchstart', handleUserScrollCancel, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', saveCurrentPosition);
       window.removeEventListener('pagehide', saveCurrentPosition);
-      window.history.scrollRestoration = previousScrollRestoration;
+      window.removeEventListener('beforeunload', saveCurrentPosition);
+      window.removeEventListener('wheel', handleUserScrollCancel);
+      window.removeEventListener('touchstart', handleUserScrollCancel);
     };
   }, []);
 
@@ -159,6 +180,7 @@ export const ScrollToTop: React.FC = () => {
     const currentPath = `${location.pathname}${location.search}`;
     const prevPath = settledPathRef.current;
     const isSameDocumentPath = prevPath === currentPath;
+    const reloadKey = getReloadKey(location.pathname, location.search);
 
     let rafId: number | null = null;
     let rafId2: number | null = null;
@@ -169,17 +191,49 @@ export const ScrollToTop: React.FC = () => {
       settledPathRef.current = currentPath;
 
       if (location.hash) {
+        allowSavingRef.current = true;
         scrollToHashElement(location.hash);
-      } else if (navigationType === 'POP') {
-        const saved = positionsRef.current.get(entryKey) ?? getStorageFallback(entryKey);
-        if (saved) {
+        return;
+      }
+
+      const isReload = isBrowserReloadNavigation();
+      if (isReload || navigationType === 'POP') {
+        const saved =
+          positionsRef.current.get(entryKey) ??
+          getStorageFallback(entryKey) ??
+          (isReload ? getStorageFallback(reloadKey) : undefined);
+
+        // Si el navegador ya restauró nativamente una posición > 0, no la sobrescribimos.
+        if (saved && saved.y > 0 && window.scrollY === 0) {
+          isProgrammaticScrollRef.current = true;
           instantScrollTo(saved.x, saved.y);
+          rafId = window.requestAnimationFrame(() => {
+            if (isProgrammaticScrollRef.current) {
+              instantScrollTo(saved.x, saved.y);
+            }
+            rafId2 = window.requestAnimationFrame(() => {
+              if (isProgrammaticScrollRef.current && Math.abs(window.scrollY - saved.y) > 4) {
+                instantScrollTo(saved.x, saved.y);
+              }
+              isProgrammaticScrollRef.current = false;
+              allowSavingRef.current = true;
+            });
+          });
+          return () => {
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
+            if (rafId2 !== null) window.cancelAnimationFrame(rafId2);
+            isProgrammaticScrollRef.current = false;
+            allowSavingRef.current = true;
+          };
         }
       }
+
+      // Nunca forzamos scrollTo(0, 0) en el montaje inicial.
+      allowSavingRef.current = true;
       return;
     }
 
-    // Navegación dentro de la misma ruta hacia o desde un identificador de ancla
+    // Navegación dentro de la misma ruta hacia o desde un ancla #id
     if (isSameDocumentPath && location.hash) {
       settledEntryKeyRef.current = entryKey;
       settledPathRef.current = currentPath;
@@ -191,20 +245,26 @@ export const ScrollToTop: React.FC = () => {
           instantScrollTo(saved.x, saved.y);
           rafId = window.requestAnimationFrame(() => {
             isProgrammaticScrollRef.current = false;
+            allowSavingRef.current = true;
           });
           return () => {
             if (rafId !== null) window.cancelAnimationFrame(rafId);
             isProgrammaticScrollRef.current = false;
+            allowSavingRef.current = true;
           };
         }
       }
 
+      allowSavingRef.current = true;
       scrollToHashElement(location.hash);
       return;
     }
 
     if (navigationType === 'POP') {
-      const saved = positionsRef.current.get(entryKey) ?? getStorageFallback(entryKey);
+      const saved =
+        positionsRef.current.get(entryKey) ??
+        getStorageFallback(entryKey) ??
+        getStorageFallback(reloadKey);
       settledEntryKeyRef.current = entryKey;
       settledPathRef.current = currentPath;
 
@@ -212,39 +272,44 @@ export const ScrollToTop: React.FC = () => {
         isProgrammaticScrollRef.current = true;
         instantScrollTo(saved.x, saved.y);
         rafId = window.requestAnimationFrame(() => {
-          instantScrollTo(saved.x, saved.y);
+          if (isProgrammaticScrollRef.current) {
+            instantScrollTo(saved.x, saved.y);
+          }
           rafId2 = window.requestAnimationFrame(() => {
             isProgrammaticScrollRef.current = false;
+            allowSavingRef.current = true;
           });
         });
       } else if (location.hash) {
+        allowSavingRef.current = true;
         scrollToHashElement(location.hash);
       } else {
-        isProgrammaticScrollRef.current = true;
-        instantScrollTo(0, 0);
-        rafId = window.requestAnimationFrame(() => {
-          isProgrammaticScrollRef.current = false;
-        });
+        allowSavingRef.current = true;
       }
     } else {
-      // Navegación normal (PUSH / REPLACE)
+      // Navegación interna normal (PUSH / REPLACE) hacia otra página
       settledEntryKeyRef.current = entryKey;
       settledPathRef.current = currentPath;
 
       if (location.hash && scrollToHashElement(location.hash)) {
-        positionsRef.current.set(entryKey, {
-          x: window.scrollX || 0,
-          y: window.scrollY || 0,
-        });
+        const pos = { x: window.scrollX || 0, y: window.scrollY || 0 };
+        positionsRef.current.set(entryKey, pos);
+        positionsRef.current.set(reloadKey, pos);
         writeStorageFallback(positionsRef.current);
+        allowSavingRef.current = true;
       } else {
         isProgrammaticScrollRef.current = true;
         instantScrollTo(0, 0);
-        positionsRef.current.set(entryKey, { x: 0, y: 0 });
+        const zeroPos = { x: 0, y: 0 };
+        positionsRef.current.set(entryKey, zeroPos);
+        positionsRef.current.set(reloadKey, zeroPos);
         writeStorageFallback(positionsRef.current);
         rafId = window.requestAnimationFrame(() => {
-          instantScrollTo(0, 0);
+          if (isProgrammaticScrollRef.current) {
+            instantScrollTo(0, 0);
+          }
           isProgrammaticScrollRef.current = false;
+          allowSavingRef.current = true;
         });
       }
     }

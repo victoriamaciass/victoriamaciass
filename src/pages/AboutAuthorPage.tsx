@@ -6,58 +6,69 @@ import { Footer } from '../components/Footer';
 import { BOOKS_DATA } from '../data/booksData';
 import { CATEGORIES_LIST } from '../data/categoriesData';
 import { getBookCover } from '../data/bookCovers';
+import {
+  BLOG_CATEGORIES,
+  getBlogArticleRoute,
+  getPublishedArticlesByCategory,
+} from '../data/blogData';
+import type { CategoryId } from '../types/book';
+import type { BlogCategorySlug } from '../types/blog';
 
 interface BookShowcaseItem {
   slug: string;
   title: string;
+  categoryId: CategoryId;
   categoryTitle: string;
   coverUrl: string;
 }
 
-interface AuthorCategoryCard {
-  index: string;
-  slug: string;
-  route: string;
-  title: string;
-  bookCount: number;
-  description: string;
+interface BlogHighlightItem {
+  id: string;
+  categorySlug: BlogCategorySlug;
+  categoryTitle: string;
+  categoryRoute: string;
+  articleTitle: string;
+  articleDescription: string;
+  articleRoute: string;
   imageSrc: string;
   imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
 }
 
-function resolveBookItem(slug: string): BookShowcaseItem | null {
-  const book = BOOKS_DATA.find((b) => b.slug === slug);
-  if (!book) return null;
-  const cat = CATEGORIES_LIST.find((c) => c.categoryId === book.category);
-  const coverUrl = getBookCover(book.slug, book.coverImage);
-  return {
-    slug: book.slug,
-    title: book.title,
-    categoryTitle: cat ? cat.title : book.categoryLabel,
-    coverUrl,
-  };
+interface AuthorPageSelection {
+  heroBooks: BookShowcaseItem[];
+  universeBooks: BookShowcaseItem[];
+  blogHighlights: BlogHighlightItem[];
+  discoverBooks: BookShowcaseItem[];
+  alsoInterestingBooks: BookShowcaseItem[];
 }
 
-function countBooksInCategory(slug: string): number {
-  const cat = CATEGORIES_LIST.find((c) => c.slug === slug);
-  if (!cat) return 0;
-  return BOOKS_DATA.filter((b) => b.category === cat.categoryId).length;
-}
+// Categorías asignadas a las tres posiciones editoriales de la portada.
+const HERO_CATEGORY_SLOTS: readonly CategoryId[] = [
+  'cocina-recetas',
+  'mascotas',
+  'manualidades-esoterismo',
+];
 
 const ROTATING_BLOCK_SIZE = 6;
 
-interface RotatingBooksSelection {
-  discover: BookShowcaseItem[];
-  alsoInteresting: BookShowcaseItem[];
-}
-
-// Caché en memoria por carga de página: mantiene estables las selecciones
-// durante la navegación interna y genera una nueva combinación al recargar.
-let cachedPageLoadSelection: RotatingBooksSelection | null = null;
+// Caché por carga completa de página: mantiene estables las selecciones
+// durante la navegación interna y genera una nueva rotación al recargar.
+let cachedAuthorPageSelection: AuthorPageSelection | null = null;
 
 function isValidCoverUrl(url: string): boolean {
   const trimmed = url.trim();
   return trimmed.startsWith('https://') || trimmed.startsWith('/');
+}
+
+/**
+ * Construye URL optimizada WebP/AVIF desde ImageKit respetando query params existentes.
+ */
+function buildImageKitTransform(url: string, width: number, format: 'webp' | 'auto' = 'webp'): string {
+  if (!url.includes('ik.imagekit.io/')) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}tr=w-${width},f-${format},q-82`;
 }
 
 function getEligibleCatalogBooks(): BookShowcaseItem[] {
@@ -80,6 +91,7 @@ function getEligibleCatalogBooks(): BookShowcaseItem[] {
     eligible.push({
       slug,
       title,
+      categoryId: book.category,
       categoryTitle: cat ? cat.title : book.categoryLabel,
       coverUrl,
     });
@@ -88,71 +100,198 @@ function getEligibleCatalogBooks(): BookShowcaseItem[] {
   return eligible;
 }
 
-/**
- * Selección inicial determinista para SSG y primera hidratación de React.
- * Reparte las 12 publicaciones de forma equilibrada entre las seis categorías.
- */
-function buildDeterministicSelection(pool: BookShowcaseItem[]): RotatingBooksSelection {
-  const byCategory = new Map<string, BookShowcaseItem[]>();
-  for (const item of pool) {
-    const bucket = byCategory.get(item.categoryTitle);
-    if (bucket) {
-      bucket.push(item);
-    } else {
-      byCategory.set(item.categoryTitle, [item]);
+function getEligibleBlogByCategory(): Map<BlogCategorySlug, BlogHighlightItem[]> {
+  const map = new Map<BlogCategorySlug, BlogHighlightItem[]>();
+
+  for (const blogCat of BLOG_CATEGORIES) {
+    const articles = getPublishedArticlesByCategory(blogCat.slug);
+    const items: BlogHighlightItem[] = [];
+
+    for (const article of articles) {
+      if (article.status !== 'published') continue;
+      if (!article.slug || !article.title || !article.coverImage?.src) continue;
+
+      items.push({
+        id: article.id,
+        categorySlug: blogCat.slug,
+        categoryTitle: blogCat.title,
+        categoryRoute: blogCat.route,
+        articleTitle: article.title,
+        articleDescription: article.seoDescription,
+        articleRoute: getBlogArticleRoute(article),
+        imageSrc: article.coverImage.src,
+        imageAlt: article.coverImage.alt || article.title,
+        imageWidth: article.coverImage.width || 1200,
+        imageHeight: article.coverImage.height || 670,
+      });
+    }
+
+    if (items.length > 0) {
+      map.set(blogCat.slug, items);
     }
   }
 
-  const ordered: BookShowcaseItem[] = [];
-  const buckets = Array.from(byCategory.values());
-  const maxLen = buckets.reduce((acc, b) => Math.max(acc, b.length), 0);
-  for (let round = 0; round < maxLen; round += 1) {
-    for (const bucket of buckets) {
-      if (bucket[round]) {
-        ordered.push(bucket[round]);
+  return map;
+}
+
+function shuffle<T>(items: T[]): T[] {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function pickFromCategory(
+  pool: BookShowcaseItem[],
+  categoryId: CategoryId,
+  usedSlugs: Set<string>,
+  randomized: boolean
+): BookShowcaseItem | null {
+  const categoryItems = pool.filter((b) => b.categoryId === categoryId);
+  if (categoryItems.length === 0) return null;
+
+  const unused = categoryItems.filter((b) => !usedSlugs.has(b.slug));
+  const candidates = unused.length > 0 ? unused : categoryItems;
+  const chosen = randomized ? shuffle(candidates)[0] : candidates[0];
+  if (chosen) {
+    usedSlugs.add(chosen.slug);
+  }
+  return chosen || null;
+}
+
+/**
+ * Motor unificado de selección editorial para `/sobre-la-autora`.
+ * - En SSG / primera hidratación (`randomized = false`): selección determinista equilibrada.
+ * - En cliente (`randomized = true`): barajado Fisher–Yates sin reemplazo, garantizando
+ *   que cada bloque respete sus categorías y evitando duplicar libros en toda la página.
+ */
+function buildAuthorPageSelection(
+  bookPool: BookShowcaseItem[],
+  blogMap: Map<BlogCategorySlug, BlogHighlightItem[]>,
+  randomized: boolean
+): AuthorPageSelection {
+  const usedSlugs = new Set<string>();
+
+  // Bloque 1: 3 libros respetando sus categorías asignadas (sin repetir)
+  const heroBooks: BookShowcaseItem[] = [];
+  for (const catId of HERO_CATEGORY_SLOTS) {
+    const picked = pickFromCategory(bookPool, catId, usedSlugs, randomized);
+    if (picked) heroBooks.push(picked);
+  }
+
+  // Bloque 3: exactamente 1 libro por cada una de las 6 categorías reales
+  const universeBooks: BookShowcaseItem[] = [];
+  for (const cat of CATEGORIES_LIST) {
+    const picked = pickFromCategory(bookPool, cat.categoryId, usedSlugs, randomized);
+    if (picked) universeBooks.push(picked);
+  }
+
+  // Bloque 4: exclusivamente publicaciones reales del blog (1 por categoría disponible)
+  const blogHighlights: BlogHighlightItem[] = [];
+  for (const blogCat of BLOG_CATEGORIES) {
+    const candidates = blogMap.get(blogCat.slug);
+    if (!candidates || candidates.length === 0) continue;
+    const chosen = randomized ? shuffle(candidates)[0] : candidates[0];
+    if (chosen) blogHighlights.push(chosen);
+  }
+
+  // Bloques 6A y 6B: 6 + 6 libros distintos sin solapamiento (evitando repetir portadas ya cargadas)
+  const remaining = bookPool.filter((b) => !usedSlugs.has(b.slug));
+  let orderedRemaining: BookShowcaseItem[];
+
+  if (randomized) {
+    orderedRemaining = shuffle(remaining);
+  } else {
+    // Reparto round-robin por categoría para máxima diversidad en el HTML SSG
+    const byCat = new Map<CategoryId, BookShowcaseItem[]>();
+    for (const item of remaining) {
+      const bucket = byCat.get(item.categoryId);
+      if (bucket) bucket.push(item);
+      else byCat.set(item.categoryId, [item]);
+    }
+    const buckets = Array.from(byCat.values());
+    const maxLen = buckets.reduce((acc, b) => Math.max(acc, b.length), 0);
+    orderedRemaining = [];
+    for (let round = 0; round < maxLen; round += 1) {
+      for (const bucket of buckets) {
+        if (bucket[round]) orderedRemaining.push(bucket[round]);
       }
     }
   }
 
-  return {
-    discover: ordered.slice(0, ROTATING_BLOCK_SIZE),
-    alsoInteresting: ordered.slice(ROTATING_BLOCK_SIZE, ROTATING_BLOCK_SIZE * 2),
-  };
-}
-
-/**
- * Barajado Fisher–Yates sin reemplazo para garantizar 12 libros distintos
- * (6 en el primer bloque y 6 distintos en el segundo).
- */
-function buildRandomSelection(pool: BookShowcaseItem[]): RotatingBooksSelection {
-  const shuffled = pool.slice();
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  // Si por algún motivo quedaran menos de 12 libros sin usar, completar desde los no incluidos en 6A
+  const discoverBooks = orderedRemaining.slice(0, ROTATING_BLOCK_SIZE);
+  const discoverSlugSet = new Set(discoverBooks.map((b) => b.slug));
+  const alsoPool = orderedRemaining.slice(ROTATING_BLOCK_SIZE);
+  const alsoInterestingBooks = alsoPool.slice(0, ROTATING_BLOCK_SIZE);
+  if (alsoInterestingBooks.length < ROTATING_BLOCK_SIZE) {
+    const fallbackPool = (randomized ? shuffle(bookPool) : bookPool).filter(
+      (b) => !discoverSlugSet.has(b.slug) && !alsoInterestingBooks.some((a) => a.slug === b.slug)
+    );
+    alsoInterestingBooks.push(
+      ...fallbackPool.slice(0, ROTATING_BLOCK_SIZE - alsoInterestingBooks.length)
+    );
   }
 
   return {
-    discover: shuffled.slice(0, ROTATING_BLOCK_SIZE),
-    alsoInteresting: shuffled.slice(ROTATING_BLOCK_SIZE, ROTATING_BLOCK_SIZE * 2),
+    heroBooks,
+    universeBooks,
+    blogHighlights,
+    discoverBooks,
+    alsoInterestingBooks,
   };
 }
 
-function getOrCreatePageLoadSelection(pool: BookShowcaseItem[]): RotatingBooksSelection {
+function getOrCreatePageLoadSelection(
+  bookPool: BookShowcaseItem[],
+  blogMap: Map<BlogCategorySlug, BlogHighlightItem[]>
+): AuthorPageSelection {
   if (typeof window === 'undefined') {
-    return buildDeterministicSelection(pool);
+    return buildAuthorPageSelection(bookPool, blogMap, false);
   }
-  if (!cachedPageLoadSelection) {
-    cachedPageLoadSelection = buildRandomSelection(pool);
+  if (!cachedAuthorPageSelection) {
+    cachedAuthorPageSelection = buildAuthorPageSelection(bookPool, blogMap, true);
   }
-  return cachedPageLoadSelection;
+  return cachedAuthorPageSelection;
 }
+
+const EditorialDecorativeImage: React.FC<{
+  basePath: string;
+  alt: string;
+  sizes: string;
+  width: number;
+  height: number;
+  priority?: boolean;
+  className?: string;
+}> = ({ basePath, alt, sizes, width, height, priority = false, className = '' }) => (
+  <picture>
+    <source
+      type="image/webp"
+      srcSet={`${basePath}-480.webp 480w, ${basePath}-760.webp 760w, ${basePath}-1040.webp 1040w`}
+      sizes={sizes}
+    />
+    <img
+      src={`${basePath}.jpg`}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
+      className={`w-full aspect-[4/3] object-cover block ${className}`}
+    />
+  </picture>
+);
 
 const ResilientBookCover: React.FC<{
   book: BookShowcaseItem;
   alt: string;
+  sizes: string;
   loading?: 'eager' | 'lazy';
-  className?: string;
-}> = ({ book, alt, loading = 'lazy', className = 'w-full h-full object-cover block' }) => {
+  priority?: boolean;
+}> = ({ book, alt, sizes, loading = 'lazy', priority = false }) => {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
@@ -161,126 +300,84 @@ const ResilientBookCover: React.FC<{
 
   if (hasError || !book.coverUrl) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-[#f0ede6] border border-stone-200/80">
-        <span className="font-serif text-lg tracking-wider text-[#163a2b]/80" aria-hidden="true">
+      <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-[#f0ede6]">
+        <span className="font-serif text-base tracking-wider text-[#163a2b]/80" aria-hidden="true">
           VM
         </span>
-        <span className="mt-2 font-serif text-xs sm:text-[13px] font-semibold text-stone-800 leading-snug line-clamp-3">
+        <span className="mt-1.5 font-serif text-[11px] sm:text-xs font-semibold text-stone-800 leading-snug line-clamp-3">
           {book.title}
         </span>
       </div>
     );
   }
 
+  const srcSmall = buildImageKitTransform(book.coverUrl, 240, 'webp');
+  const srcLarge = buildImageKitTransform(book.coverUrl, 400, 'webp');
+  const isImageKit = book.coverUrl.includes('ik.imagekit.io/');
+
   return (
     <img
-      src={book.coverUrl}
+      src={isImageKit ? srcSmall : book.coverUrl}
+      srcSet={isImageKit ? `${srcSmall} 240w, ${srcLarge} 400w` : undefined}
+      sizes={isImageKit ? sizes : undefined}
       alt={alt}
+      width={240}
+      height={360}
       loading={loading}
+      fetchPriority={priority ? 'high' : undefined}
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className={className}
+      className="w-full h-full object-contain block"
     />
   );
 };
 
-const HERO_COVER_SLUGS = ['arte-paella', 'gatos', 'velas'] as const;
+const ResilientBlogImage: React.FC<{
+  item: BlogHighlightItem;
+}> = ({ item }) => {
+  const [hasError, setHasError] = useState(false);
 
-const UNIVERSE_COVER_SLUGS = [
-  'gallinas',
-  'ansiedad-liberate',
-  'habitos',
-  'metabolismo',
-  'ensaladas-150',
-  'costura',
-] as const;
+  useEffect(() => {
+    setHasError(false);
+  }, [item.imageSrc]);
 
-const AUTHOR_CATEGORIES: AuthorCategoryCard[] = [
-  {
-    index: '01',
-    slug: 'mascotas',
-    route: '/mascotas',
-    title: 'Mascotas',
-    bookCount: countBooksInCategory('mascotas'),
-    description:
-      'Publicaciones dedicadas al cuidado, comportamiento y convivencia con nuestros animales. Una colección para quienes desean conocerlos mejor y atender sus necesidades.',
-    imageSrc: '/images/blog/ventilar-gallinero-sin-corrientes.jpg',
-    imageAlt: 'Gallinero de madera en un jardín rodeado de vegetación natural',
-  },
-  {
-    index: '02',
-    slug: 'mente-emociones',
-    route: '/mente-emociones',
-    title: 'Mente y emociones',
-    bookCount: countBooksInCategory('mente-emociones'),
-    description:
-      'Libros que exploran el bienestar emocional, la ansiedad y la comprensión de nuestros pensamientos y sentimientos.',
-    imageSrc: '/images/autor/categoria-mente-emociones.jpg',
-    imageAlt: 'Rincón sereno junto a una ventana con luz natural, butaca de lino y una infusión caliente',
-  },
-  {
-    index: '03',
-    slug: 'crecimiento-personal',
-    route: '/crecimiento-personal',
-    title: 'Crecimiento personal',
-    bookCount: countBooksInCategory('crecimiento-personal'),
-    description:
-      'Ideas, conocimientos y herramientas para reflexionar sobre nuestros hábitos, desarrollar nuevas perspectivas y avanzar en el aprendizaje personal.',
-    imageSrc: '/images/autor/categoria-crecimiento-personal.jpg',
-    imageAlt: 'Escritorio iluminado por la luz de la mañana con cuadernos de lino abiertos y un bolígrafo',
-  },
-  {
-    index: '04',
-    slug: 'cuerpo-salud',
-    route: '/cuerpo-salud',
-    title: 'Cuerpo y salud',
-    bookCount: countBooksInCategory('cuerpo-salud'),
-    description:
-      'Publicaciones relacionadas con la nutrición, el cuidado corporal, el metabolismo y diferentes aspectos del bienestar físico.',
-    imageSrc: '/images/autor/categoria-cuerpo-salud.jpg',
-    imageAlt: 'Infusión de hierbas en tetera de cristal junto a cítricos, frutos rojos y almendras naturales',
-  },
-  {
-    index: '05',
-    slug: 'cocina',
-    route: '/cocina',
-    title: 'Cocina y recetas',
-    bookCount: countBooksInCategory('cocina'),
-    description:
-      'Recetas, alimentación y propuestas culinarias para disfrutar de la cocina y descubrir nuevas formas de preparar los alimentos.',
-    imageSrc: '/images/blog/organizar-despensa-semanal-rapida.jpg',
-    imageAlt: 'Despensa de madera ordenada con frascos de legumbres, pasta, conservas y aceite de oliva',
-  },
-  {
-    index: '06',
-    slug: 'manos-misterio',
-    route: '/manos-misterio',
-    title: 'Manos y misterio',
-    bookCount: countBooksInCategory('manos-misterio'),
-    description:
-      'Un espacio para la creatividad, las manualidades, las actividades hechas a mano y la exploración de temas relacionados con el simbolismo y el misterio.',
-    imageSrc: '/images/blog/efecto-tunel-velas-caseras-prevenir.jpg',
-    imageAlt: 'Vela artesanal encendida en vaso de cristal sobre posavasos de pizarra en mesa de madera',
-  },
-];
+  if (hasError || !item.imageSrc) {
+    return (
+      <div className="w-full aspect-[1200/670] flex items-center justify-center p-5 text-center bg-[#efece4] text-stone-700 font-serif text-sm">
+        {item.categoryTitle}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={item.imageSrc}
+      alt={item.imageAlt}
+      width={item.imageWidth}
+      height={item.imageHeight}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setHasError(true)}
+      className="w-full aspect-[1200/670] object-cover block transition-transform duration-300 group-hover:scale-[1.03]"
+    />
+  );
+};
 
 export const AboutAuthorPage: React.FC = () => {
-  const heroCovers = HERO_COVER_SLUGS.map(resolveBookItem).filter(
-    (item): item is BookShowcaseItem => item !== null
-  );
-  const universeCovers = UNIVERSE_COVER_SLUGS.map(resolveBookItem).filter(
-    (item): item is BookShowcaseItem => item !== null
-  );
   const eligibleBooks = useMemo(() => getEligibleCatalogBooks(), []);
-  // Inicialización determinista para coincidir exactamente con el HTML prerenderizado (SSG).
-  const [rotatingSelection, setRotatingSelection] = useState<RotatingBooksSelection>(() =>
-    buildDeterministicSelection(eligibleBooks)
+  const eligibleBlogMap = useMemo(() => getEligibleBlogByCategory(), []);
+
+  // Inicialización determinista para coincidir exactamente con el HTML prerenderizado (SSG)
+  // y evitar discrepancias de hidratación o saltos de altura.
+  const [selection, setSelection] = useState<AuthorPageSelection>(() =>
+    buildAuthorPageSelection(eligibleBooks, eligibleBlogMap, false)
   );
 
   useEffect(() => {
-    setRotatingSelection(getOrCreatePageLoadSelection(eligibleBooks));
-  }, [eligibleBooks]);
+    setSelection(getOrCreatePageLoadSelection(eligibleBooks, eligibleBlogMap));
+  }, [eligibleBooks, eligibleBlogMap]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fbfbf9] text-stone-900 font-sans selection:bg-stone-200">
@@ -292,7 +389,7 @@ export const AboutAuthorPage: React.FC = () => {
             ==================================================================== */}
         <section
           aria-labelledby="autora-hero-heading"
-          className="bg-[#fbfbf9] pt-8 pb-16 sm:pt-12 sm:pb-22 lg:pt-14 lg:pb-24 border-b border-stone-200/80"
+          className="bg-[#fbfbf9] pt-8 pb-16 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-22 border-b border-stone-200/80"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
             {/* Migas de pan discretas */}
@@ -318,7 +415,7 @@ export const AboutAuthorPage: React.FC = () => {
               </ol>
             </nav>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] gap-10 lg:gap-14 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] gap-10 lg:gap-14 items-center">
               {/* Columna de texto principal */}
               <div className="max-w-2xl">
                 <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[#163a2b] font-sans mb-3">
@@ -327,12 +424,12 @@ export const AboutAuthorPage: React.FC = () => {
 
                 <h1
                   id="autora-hero-heading"
-                  className="font-serif text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-tight text-stone-900 leading-[1.06] text-balance"
+                  className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-stone-900 leading-[1.06] text-balance"
                 >
                   Victoria Maciass
                 </h1>
 
-                <p className="mt-4 sm:mt-5 font-serif text-lg sm:text-xl lg:text-[22px] text-stone-800 leading-snug">
+                <p className="mt-4 sm:mt-5 font-serif text-lg sm:text-xl lg:text-[21px] text-stone-800 leading-snug">
                   Autora de libros sobre salud, bienestar, animales, cocina, crecimiento personal y mucho más.
                 </p>
 
@@ -365,37 +462,40 @@ export const AboutAuthorPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Columna visual: fotografía ambiental editorial + tres portadas reales */}
-              <div className="relative">
+              {/* Columna visual: fotografía editorial exclusiva + 3 libros rotativos por categoría */}
+              <div className="w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
                 <figure className="m-0">
                   <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-[#f0ede6]">
-                    <img
-                      src="/images/autor/escritorio-editorial.jpg"
+                    <EditorialDecorativeImage
+                      basePath="/images/autor/escritorio-editorial"
                       alt="Escritorio editorial iluminado por luz natural con libros de lino, cuaderno abierto, taza de infusión, romero y vela de cera"
-                      width={1200}
-                      height={896}
-                      loading="eager"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full aspect-[4/3] object-cover block"
+                      sizes="(max-width: 1023px) 92vw, 460px"
+                      width={900}
+                      height={675}
+                      priority
                     />
                   </div>
                 </figure>
 
-                {heroCovers.length > 0 && (
-                  <div className="mt-5 grid grid-cols-3 gap-3.5 sm:gap-4 px-1 sm:px-3">
-                    {heroCovers.map((book) => (
+                {selection.heroBooks.length > 0 && (
+                  <div
+                    id="portada-libros"
+                    className="mt-5 grid grid-cols-3 gap-3 sm:gap-3.5 max-w-[390px] mx-auto"
+                  >
+                    {selection.heroBooks.map((book) => (
                       <Link
-                        key={book.slug}
+                        key={book.categoryId}
                         to={`/${book.slug}`}
-                        title={`Ver el libro ${book.title}`}
-                        className="group block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-2"
+                        title={`Ver el libro ${book.title} (${book.categoryTitle})`}
+                        className="group block rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-2"
                       >
-                        <div className="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#f0ede6] shadow-[0_10px_24px_-10px_rgba(28,25,23,0.28)] transition-transform duration-200 group-hover:-translate-y-1">
+                        <div className="aspect-[2/3] w-full rounded-md overflow-hidden bg-white p-0.5 shadow-[0_8px_18px_-8px_rgba(28,25,23,0.24)] border border-stone-200/70 transition-transform duration-200 group-hover:-translate-y-1">
                           <ResilientBookCover
                             book={book}
                             alt={`Portada de ${book.title}, de Victoria Maciass`}
+                            sizes="120px"
                             loading="eager"
+                            priority
                           />
                         </div>
                       </Link>
@@ -412,23 +512,20 @@ export const AboutAuthorPage: React.FC = () => {
             ==================================================================== */}
         <section
           aria-labelledby="detras-autora-heading"
-          className="bg-white py-16 sm:py-22 lg:py-26 border-b border-stone-200/80"
+          className="bg-white py-16 sm:py-20 lg:py-24 border-b border-stone-200/80"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 lg:gap-16 items-start">
-              {/* Fotografía ambiental (huerta, cocina y cuaderno) */}
-              <div className="lg:sticky lg:top-24">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-10 lg:gap-16 items-start">
+              {/* Fotografía editorial exclusiva (huerta, cocina y cuaderno) */}
+              <div className="lg:sticky lg:top-24 w-full max-w-[440px] mx-auto lg:mx-0">
                 <figure className="m-0">
                   <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-[#f0ede6]">
-                    <img
-                      src="/images/autor/cocina-huerta.jpg"
+                    <EditorialDecorativeImage
+                      basePath="/images/autor/cocina-huerta"
                       alt="Mesa de cocina mediterránea junto a una ventana al jardín con tomates recién recogidos, hierbas aromáticas, aceite de oliva y cuaderno abierto"
-                      width={1100}
-                      height={821}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full aspect-[4/3] object-cover block"
+                      sizes="(max-width: 1023px) 92vw, 440px"
+                      width={900}
+                      height={675}
                     />
                   </div>
                   <figcaption className="mt-3 font-serif italic text-[13px] text-stone-500 leading-relaxed">
@@ -487,11 +584,12 @@ export const AboutAuthorPage: React.FC = () => {
         </section>
 
         {/* ====================================================================
-            BLOQUE 3. EL UNIVERSO EDITORIAL
+            BLOQUE 3. EL UNIVERSO EDITORIAL (1 libro aleatorio por cada categoría)
             ==================================================================== */}
         <section
+          id="universo-editorial"
           aria-labelledby="universo-editorial-heading"
-          className="bg-[#f4f1ea] py-16 sm:py-22 lg:py-26 border-b border-stone-200/80"
+          className="bg-[#f4f1ea] py-16 sm:py-20 lg:py-24 border-b border-stone-200/80"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
@@ -529,28 +627,31 @@ export const AboutAuthorPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Composición escalonada de portadas reales (una por cada categoría) */}
+              {/* Muestra rotativa: exactamente 1 libro representativo por cada una de las 6 categorías */}
               <div className="lg:col-span-7">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 sm:gap-6 lg:pb-6">
-                  {universeCovers.map((book, idx) => (
-                    <Link
-                      key={book.slug}
-                      to={`/${book.slug}`}
-                      className={`group block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f1ea] ${
-                        idx % 3 === 1 ? 'sm:translate-y-6' : ''
-                      }`}
-                    >
-                      <div className="aspect-[2/3] w-full rounded-lg overflow-hidden bg-white shadow-[0_14px_30px_-12px_rgba(28,25,23,0.28)] transition-transform duration-200 group-hover:-translate-y-1.5">
-                        <ResilientBookCover
-                          book={book}
-                          alt={`Portada de ${book.title}, de Victoria Maciass`}
-                          loading="lazy"
-                        />
-                      </div>
-                      <p className="mt-2.5 text-xs text-stone-600 font-sans truncate">
-                        {book.categoryTitle}
-                      </p>
-                    </Link>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-7 sm:gap-x-5 sm:gap-y-8 max-w-[540px] mx-auto lg:ml-auto lg:mr-0">
+                  {selection.universeBooks.map((book) => (
+                    <article key={book.categoryId} className="flex flex-col">
+                      <Link
+                        to={`/${book.slug}`}
+                        className="group flex flex-col flex-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f1ea]"
+                      >
+                        <div className="aspect-[2/3] w-full max-w-[165px] mx-auto rounded-md overflow-hidden bg-white p-1 shadow-[0_10px_22px_-10px_rgba(28,25,23,0.24)] border border-stone-200/70 transition-transform duration-200 group-hover:-translate-y-1">
+                          <ResilientBookCover
+                            book={book}
+                            alt={`Portada de ${book.title}, de Victoria Maciass`}
+                            sizes="(max-width: 639px) 44vw, 165px"
+                            loading="lazy"
+                          />
+                        </div>
+                        <p className="mt-2.5 text-[11.5px] text-stone-600 font-sans truncate text-center">
+                          {book.categoryTitle}
+                        </p>
+                        <h3 className="mt-0.5 font-serif text-[13.5px] sm:text-[14px] font-semibold text-stone-900 leading-snug text-center group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[2.45rem]">
+                          {book.title}
+                        </h3>
+                      </Link>
+                    </article>
                   ))}
                 </div>
               </div>
@@ -559,16 +660,17 @@ export const AboutAuthorPage: React.FC = () => {
         </section>
 
         {/* ====================================================================
-            BLOQUE 4. SEIS CAMINOS PARA DESCUBRIR LA BIBLIOTECA
+            BLOQUE 4. ARTÍCULOS DEL BLOG POR TEMÁTICA (exclusivamente blog real)
             ==================================================================== */}
         <section
+          id="articulos-categorias"
           aria-labelledby="seis-caminos-heading"
-          className="bg-[#fbfbf9] py-16 sm:py-22 lg:py-26 border-b border-stone-200/80"
+          className="bg-[#fbfbf9] py-16 sm:py-20 lg:py-24 border-b border-stone-200/80"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-12 sm:mb-14">
+            <div className="max-w-2xl mb-11 sm:mb-13">
               <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[#163a2b] font-sans mb-3">
-                Seis caminos editoriales
+                Lecturas del blog editorial
               </p>
               <h2
                 id="seis-caminos-heading"
@@ -577,56 +679,53 @@ export const AboutAuthorPage: React.FC = () => {
                 Un universo de libros para diferentes intereses.
               </h2>
               <p className="mt-4 text-[16px] sm:text-[17px] text-stone-700 leading-relaxed font-sans">
-                Cada persona busca respuestas, conocimientos o inspiración en lugares diferentes. Por eso, mi biblioteca está organizada en distintas áreas temáticas que permiten encontrar fácilmente aquello que más interesa a cada lector.
+                Junto al catálogo de libros, el blog ofrece artículos gratuitos organizados en las mismas seis temáticas para resolver dudas concretas y descubrir nuevas ideas en cada visita.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
-              {AUTHOR_CATEGORIES.map((category) => (
-                <Link
-                  key={category.slug}
-                  to={category.route}
-                  className="group flex flex-col bg-white border border-stone-200/90 rounded-2xl overflow-hidden transition-colors duration-200 hover:border-[#163a2b]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-2"
-                >
-                  <div className="overflow-hidden bg-[#f0ede6]">
-                    <img
-                      src={category.imageSrc}
-                      alt={category.imageAlt}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full aspect-[4/3] object-cover block transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
+            {selection.blogHighlights.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+                {selection.blogHighlights.map((item) => (
+                  <article
+                    key={item.categorySlug}
+                    className="flex flex-col bg-white border border-stone-200/90 rounded-2xl overflow-hidden transition-colors duration-200 hover:border-[#163a2b]/50"
+                  >
+                    <Link
+                      to={item.articleRoute}
+                      className="group flex flex-col flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#163a2b]"
+                    >
+                      <div className="overflow-hidden bg-[#f0ede6]">
+                        <ResilientBlogImage item={item} />
+                      </div>
 
-                  <div className="flex-1 flex flex-col justify-between p-6">
-                    <div>
-                      <p className="text-xs text-stone-500 font-sans tabular-nums">
-                        {category.index}
-                        <span aria-hidden="true" className="mx-1.5 text-stone-300">·</span>
-                        {category.bookCount} {category.bookCount === 1 ? 'libro' : 'libros'}
-                      </p>
+                      <div className="flex-1 flex flex-col justify-between p-5 sm:p-6">
+                        <div>
+                          <p className="text-xs font-medium text-[#163a2b] font-sans">
+                            {item.categoryTitle}
+                          </p>
 
-                      <h3 className="mt-2 font-serif text-[22px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors">
-                        {category.title}
-                      </h3>
+                          <h3 className="mt-1.5 font-serif text-[19px] sm:text-[20px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[3.2rem]">
+                            {item.articleTitle}
+                          </h3>
 
-                      <p className="mt-2.5 text-[14.5px] sm:text-[15px] text-stone-700 leading-relaxed font-sans">
-                        {category.description}
-                      </p>
-                    </div>
+                          <p className="mt-2.5 text-[14px] sm:text-[14.5px] text-stone-700 leading-relaxed font-sans line-clamp-3 min-h-[4.4rem]">
+                            {item.articleDescription}
+                          </p>
+                        </div>
 
-                    <span className="mt-6 pt-4 border-t border-stone-100 inline-flex items-center gap-1.5 text-sm font-semibold text-[#163a2b] group-hover:text-[#102a1f] transition-colors">
-                      <span>Ver {category.title}</span>
-                      <ArrowRight
-                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                        <span className="mt-5 pt-3.5 border-t border-stone-100 inline-flex items-center gap-1.5 text-sm font-semibold text-[#163a2b] group-hover:text-[#102a1f] transition-colors">
+                          <span>Leer artículo</span>
+                          <ArrowRight
+                            className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -635,10 +734,10 @@ export const AboutAuthorPage: React.FC = () => {
             ==================================================================== */}
         <section
           aria-labelledby="forma-escribir-heading"
-          className="bg-white py-16 sm:py-22 lg:py-26 border-b border-stone-200/80"
+          className="bg-white py-16 sm:py-20 lg:py-24 border-b border-stone-200/80"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] gap-10 lg:gap-16 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] gap-10 lg:gap-16 items-center">
               <div className="max-w-[64ch] order-2 lg:order-1">
                 <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[#163a2b] font-sans mb-3">
                   Mi forma de escribir
@@ -670,17 +769,14 @@ export const AboutAuthorPage: React.FC = () => {
                 </div>
               </div>
 
-              <figure className="m-0 order-1 lg:order-2">
+              <figure className="m-0 order-1 lg:order-2 w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
                 <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-[#f0ede6]">
-                  <img
-                    src="/images/autor/estudio-escritura.jpg"
+                  <EditorialDecorativeImage
+                    basePath="/images/autor/estudio-escritura"
                     alt="Estudio de lectura y escritura junto a la ventana con libro abierto, gafas de lectura, cuaderno verde y ramas de olivo"
-                    width={1100}
-                    height={821}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className="w-full aspect-[4/3] object-cover block"
+                    sizes="(max-width: 1023px) 92vw, 460px"
+                    width={900}
+                    height={675}
                   />
                 </div>
                 <figcaption className="mt-3 font-serif italic text-[13px] text-stone-500 leading-relaxed">
@@ -697,16 +793,16 @@ export const AboutAuthorPage: React.FC = () => {
         <section
           id="seleccion-libros"
           aria-labelledby="seleccion-libros-heading"
-          className="bg-[#fbfbf9] py-16 sm:py-22 lg:py-24 border-b border-stone-200/80"
+          className="bg-[#fbfbf9] py-16 sm:py-20 lg:py-22 border-b border-stone-200/80"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-11 sm:mb-13">
+            <div className="max-w-2xl mb-10 sm:mb-12">
               <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[#163a2b] font-sans mb-3">
                 Selección del catálogo
               </p>
               <h2
                 id="seleccion-libros-heading"
-                className="font-serif text-3xl sm:text-[34px] lg:text-[40px] font-bold tracking-tight text-stone-900 leading-[1.14] text-balance"
+                className="font-serif text-3xl sm:text-[34px] lg:text-[38px] font-bold tracking-tight text-stone-900 leading-[1.14] text-balance"
               >
                 Descubre algunos de mis libros
               </h2>
@@ -715,25 +811,26 @@ export const AboutAuthorPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-9 sm:gap-x-8 sm:gap-y-11">
-              {rotatingSelection.discover.map((book) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-9">
+              {selection.discoverBooks.map((book) => (
                 <article key={book.slug} className="flex flex-col">
                   <Link
                     to={`/${book.slug}`}
-                    className="group flex flex-col flex-1 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-4"
+                    className="group flex flex-col flex-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-4"
                   >
-                    <div className="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#f0ede6] shadow-[0_14px_28px_-12px_rgba(28,25,23,0.24)] transition-transform duration-200 group-hover:-translate-y-1.5">
+                    <div className="aspect-[2/3] w-full max-w-[180px] mx-auto rounded-md overflow-hidden bg-white p-1 shadow-[0_10px_22px_-10px_rgba(28,25,23,0.22)] border border-stone-200/70 transition-transform duration-200 group-hover:-translate-y-1">
                       <ResilientBookCover
                         book={book}
                         alt={`Portada del libro ${book.title}, de Victoria Maciass`}
+                        sizes="(max-width: 639px) 44vw, (max-width: 1023px) 28vw, 175px"
                         loading="lazy"
                       />
                     </div>
 
-                    <p className="mt-3.5 text-xs text-stone-500 font-sans truncate">
+                    <p className="mt-3 text-[11.5px] text-stone-500 font-sans truncate">
                       {book.categoryTitle}
                     </p>
-                    <h3 className="mt-1 font-serif text-[16px] sm:text-[18px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[2.7rem] sm:min-h-[3.1rem]">
+                    <h3 className="mt-1 font-serif text-[14px] sm:text-[14.5px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[2.55rem]">
                       {book.title}
                     </h3>
                   </Link>
@@ -749,16 +846,16 @@ export const AboutAuthorPage: React.FC = () => {
         <section
           id="tambien-puede-interesarte"
           aria-labelledby="tambien-interesarte-heading"
-          className="bg-[#f4f1ea] py-16 sm:py-22 lg:py-24"
+          className="bg-[#f4f1ea] py-16 sm:py-20 lg:py-22"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-11 sm:mb-13">
+            <div className="max-w-2xl mb-10 sm:mb-12">
               <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[#163a2b] font-sans mb-3">
                 Más lecturas de la biblioteca
               </p>
               <h2
                 id="tambien-interesarte-heading"
-                className="font-serif text-3xl sm:text-[34px] lg:text-[40px] font-bold tracking-tight text-stone-900 leading-[1.14] text-balance"
+                className="font-serif text-3xl sm:text-[34px] lg:text-[38px] font-bold tracking-tight text-stone-900 leading-[1.14] text-balance"
               >
                 También puede interesarte
               </h2>
@@ -767,25 +864,26 @@ export const AboutAuthorPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-9 sm:gap-x-8 sm:gap-y-11">
-              {rotatingSelection.alsoInteresting.map((book) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-9">
+              {selection.alsoInterestingBooks.map((book) => (
                 <article key={book.slug} className="flex flex-col">
                   <Link
                     to={`/${book.slug}`}
-                    className="group flex flex-col flex-1 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f4f1ea]"
+                    className="group flex flex-col flex-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f4f1ea]"
                   >
-                    <div className="aspect-[2/3] w-full rounded-lg overflow-hidden bg-white shadow-[0_14px_28px_-12px_rgba(28,25,23,0.24)] transition-transform duration-200 group-hover:-translate-y-1.5">
+                    <div className="aspect-[2/3] w-full max-w-[180px] mx-auto rounded-md overflow-hidden bg-white p-1 shadow-[0_10px_22px_-10px_rgba(28,25,23,0.22)] border border-stone-200/70 transition-transform duration-200 group-hover:-translate-y-1">
                       <ResilientBookCover
                         book={book}
                         alt={`Portada del libro ${book.title}, de Victoria Maciass`}
+                        sizes="(max-width: 639px) 44vw, (max-width: 1023px) 28vw, 175px"
                         loading="lazy"
                       />
                     </div>
 
-                    <p className="mt-3.5 text-xs text-stone-600 font-sans truncate">
+                    <p className="mt-3 text-[11.5px] text-stone-600 font-sans truncate">
                       {book.categoryTitle}
                     </p>
-                    <h3 className="mt-1 font-serif text-[16px] sm:text-[18px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[2.7rem] sm:min-h-[3.1rem]">
+                    <h3 className="mt-1 font-serif text-[14px] sm:text-[14.5px] font-bold text-stone-900 leading-snug group-hover:text-[#163a2b] transition-colors line-clamp-2 min-h-[2.55rem]">
                       {book.title}
                     </h3>
                   </Link>
@@ -793,7 +891,7 @@ export const AboutAuthorPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="mt-14 text-center">
+            <div className="mt-12 text-center">
               <Link
                 to="/"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 text-[15px] sm:text-[16px] font-semibold text-white bg-[#163a2b] hover:bg-[#102a1f] rounded-xl transition-colors shadow-2xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#163a2b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f1ea]"
@@ -810,7 +908,7 @@ export const AboutAuthorPage: React.FC = () => {
             ==================================================================== */}
         <section
           aria-labelledby="cierre-personal-heading"
-          className="bg-[#163a2b] text-[#fbfbf9] py-18 sm:py-24 lg:py-28"
+          className="bg-[#163a2b] text-[#fbfbf9] py-18 sm:py-22 lg:py-26"
         >
           <div className="max-w-2xl mx-auto px-5 sm:px-6 text-center">
             <div aria-hidden="true" className="w-12 h-px bg-[#d6e0d9]/40 mx-auto mb-8" />

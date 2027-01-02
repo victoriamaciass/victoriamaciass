@@ -509,12 +509,9 @@ async function prerender() {
         'Siempre hay algo nuevo por descubrir.',
         'Explorar todos los libros',
         'Entrar en la biblioteca',
-        'href="/mascotas"',
-        'href="/mente-emociones"',
-        'href="/crecimiento-personal"',
-        'href="/cuerpo-salud"',
-        'href="/cocina"',
-        'href="/manos-misterio"',
+        'id="portada-libros"',
+        'id="universo-editorial"',
+        'id="articulos-categorias"',
         'https://victoriamaciass.vercel.app/sobre-la-autora',
         'ProfilePage',
       ];
@@ -525,15 +522,36 @@ async function prerender() {
         }
       }
 
-      // Verificar que ambos bloques rotativos tengan 6 libros distintos y 0 solapamiento
+      const heroBooksMatch = content.match(/<div[^>]*id="portada-libros"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/);
+      const universeMatch = content.match(/<section[^>]*id="universo-editorial"[\s\S]*?<\/section>/);
+      const blogMatch = content.match(/<section[^>]*id="articulos-categorias"[\s\S]*?<\/section>/);
       const discoverMatch = content.match(/<section[^>]*id="seleccion-libros"[\s\S]*?<\/section>/);
       const alsoMatch = content.match(/<section[^>]*id="tambien-puede-interesarte"[\s\S]*?<\/section>/);
-      const extractSlugs = (sectionHtml: string) =>
-        [...new Set([...sectionHtml.matchAll(/<article[\s\S]*?href="\/([^"#]+)"/g)].map((m) => m[1]))];
+
+      const extractSlugs = (htmlBlock: string) =>
+        [...new Set([...htmlBlock.matchAll(/<article[\s\S]*?href="\/([^"#]+)"/g)].map((m) => m[1]))];
+      const extractLinks = (htmlBlock: string) =>
+        [...new Set([...htmlBlock.matchAll(/href="(\/[^"#]+)"/g)].map((m) => m[1]))];
+
+      const heroLinks = heroBooksMatch ? extractLinks(heroBooksMatch[0]).filter((l) => !l.startsWith('/blog')) : [];
+      const universeSlugs = universeMatch ? extractSlugs(universeMatch[0]) : [];
+      const blogLinks = blogMatch ? extractLinks(blogMatch[0]) : [];
       const discoverSlugs = discoverMatch ? extractSlugs(discoverMatch[0]) : [];
       const alsoSlugs = alsoMatch ? extractSlugs(alsoMatch[0]) : [];
       const overlap = discoverSlugs.filter((s) => alsoSlugs.includes(s));
 
+      if (heroLinks.length < 3 || universeSlugs.length !== 6) {
+        console.error(
+          `❌ ERROR: /sobre-la-autora bloques 1/3 inválidos (hero: ${heroLinks.length}, universo: ${universeSlugs.length})`
+        );
+        failedChecks++;
+      }
+      if (blogLinks.length !== 6 || blogLinks.some((l) => !l.startsWith('/blog/'))) {
+        console.error(
+          `❌ ERROR: /sobre-la-autora bloque 4 debe contener exclusivamente 6 artículos /blog/..., encontrados: ${blogLinks.join(', ')}`
+        );
+        failedChecks++;
+      }
       if (discoverSlugs.length !== 6 || alsoSlugs.length !== 6 || overlap.length > 0) {
         console.error(
           `❌ ERROR: /sobre-la-autora rotación SSG inválida (bloque 1: ${discoverSlugs.length}, bloque 2: ${alsoSlugs.length}, solapamiento: ${overlap.join(', ')})`
