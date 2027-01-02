@@ -9,6 +9,11 @@ import {
 import type { BlogArticle } from '../types/blog';
 
 const MAX_HOME_BLOG_ARTICLES = 3;
+const LAST_SELECTION_STORAGE_KEY = 'vm_home_blog_last_ids';
+
+// Caché aislada por carga completa de página: mantiene estables los 3 artículos
+// durante la navegación SPA y genera una nueva rotación al recargar Home.
+let cachedHomeBlogSelection: BlogArticle[] | null = null;
 
 function getEligiblePublishedArticles(articles: BlogArticle[]): BlogArticle[] {
   const seen = new Set<string>();
@@ -21,6 +26,31 @@ function getEligiblePublishedArticles(articles: BlogArticle[]): BlogArticle[] {
     seen.add(article.id);
     return true;
   });
+}
+
+function getSelectionSignature(articles: BlogArticle[]): string {
+  return articles
+    .map((article) => article.id)
+    .sort()
+    .join('|');
+}
+
+function readLastSelectionSignature(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(LAST_SELECTION_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeLastSelectionSignature(signature: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(LAST_SELECTION_STORAGE_KEY, signature);
+  } catch {
+    // Ignorar errores de acceso a sessionStorage
+  }
 }
 
 export function selectRandomPublishedArticles(
@@ -36,6 +66,32 @@ export function selectRandomPublishedArticles(
   return shuffled.slice(0, Math.min(limit, shuffled.length));
 }
 
+function getOrCreateHomeBlogSelection(): BlogArticle[] {
+  if (cachedHomeBlogSelection) {
+    return cachedHomeBlogSelection;
+  }
+
+  const pool = getEligiblePublishedArticles(BLOG_ARTICLES);
+  const limit = Math.min(MAX_HOME_BLOG_ARTICLES, pool.length);
+  const previousSignature = readLastSelectionSignature();
+
+  let chosen = selectRandomPublishedArticles(BLOG_ARTICLES, limit);
+  // Si existen suficientes combinaciones posibles, evitar repetir exactamente
+  // el mismo conjunto de la carga anterior en recargas consecutivas.
+  if (previousSignature && pool.length > limit) {
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      if (getSelectionSignature(chosen) !== previousSignature) {
+        break;
+      }
+      chosen = selectRandomPublishedArticles(BLOG_ARTICLES, limit);
+    }
+  }
+
+  cachedHomeBlogSelection = chosen;
+  writeLastSelectionSignature(getSelectionSignature(chosen));
+  return chosen;
+}
+
 function getArticleExcerpt(article: BlogArticle): string {
   const cleanDescription = article.seoDescription?.trim();
   if (cleanDescription) return cleanDescription;
@@ -45,17 +101,27 @@ function getArticleExcerpt(article: BlogArticle): string {
 }
 
 export const HomeBlogSection: React.FC = () => {
-  // Inicialización determinista para coincidir con el HTML prerenderizado (SSG)
-  // y evitar discrepancias durante la hidratación en cliente.
-  const [articles, setArticles] = useState<BlogArticle[]>(() =>
-    getEligiblePublishedArticles(BLOG_ARTICLES).slice(0, MAX_HOME_BLOG_ARTICLES)
-  );
+  // Inicialización determinista durante SSG y primera hidratación para evitar
+  // discrepancias entre el HTML prerenderizado y React en cliente.
+  // Si ya existe caché en la navegación SPA actual, se reutiliza sin parpadeos.
+  const [articles, setArticles] = useState<BlogArticle[]>(() => {
+    if (typeof window !== 'undefined' && cachedHomeBlogSelection) {
+      return cachedHomeBlogSelection;
+    }
+    return getEligiblePublishedArticles(BLOG_ARTICLES).slice(0, MAX_HOME_BLOG_ARTICLES);
+  });
   const hasSelectedRef = useRef(false);
 
   useEffect(() => {
     if (hasSelectedRef.current) return;
     hasSelectedRef.current = true;
-    setArticles(selectRandomPublishedArticles(BLOG_ARTICLES, MAX_HOME_BLOG_ARTICLES));
+    const selected = getOrCreateHomeBlogSelection();
+    setArticles((current) =>
+      current.length === selected.length &&
+      current.every((item, idx) => item.id === selected[idx]?.id)
+        ? current
+        : selected
+    );
   }, []);
 
   if (articles.length === 0) {
